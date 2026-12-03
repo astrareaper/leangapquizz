@@ -240,16 +240,6 @@
     }, 1300);
   }
 
-  function fillList(id, items) {
-    const ul = $(id);
-    ul.innerHTML = "";
-    items.forEach((text) => {
-      const li = document.createElement("li");
-      li.textContent = text;
-      ul.appendChild(li);
-    });
-  }
-
   function renderResult() {
     const { winner, match } = lastResult;
     const t = TYPES[winner];
@@ -273,11 +263,8 @@
 
     $("match").style.display = match ? "" : "none";
     if (match) {
-      $("match-name").textContent = match.name;
-      $("match-name-2").textContent = match.name;
-      $("match-why").textContent = match.why;
-      showPhotos(match);
-      fillList("match-others", t.famous.filter((f) => f !== match).map((f) => f.name));
+      renderMatches(t, t.famous.indexOf(match));
+      renderClub(t);
     }
 
     // The other three types, shown as the teammates you need. No scores.
@@ -308,32 +295,151 @@
       .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   }
 
-  // Loads images/<name>-1, -2, -3 in any common format. Slots with no
-  // file are skipped, so the collage works with 0, 1, 2, or 3 photos.
-  function showPhotos(match) {
-    const box = $("match-photos");
-    box.innerHTML = "";
-    box.className = "collage";
-    $("match-credit").textContent = match.credit || "";
-    const base = "images/" + photoName(match.name);
+  // Loads images/<name>-1, -2, -3 in any common format into a collage box.
+  // Slots with no file are skipped, so the collage works with 0 to 3 photos.
+  // Resolves with the portrait (photo 1), or null.
+  function loadPhotos(person, box) {
+    const base = "images/" + photoName(person.name);
     const exts = ["jpg", "jpeg", "png", "webp"];
     const slots = [1, 2, 3].map((n) => new Promise((resolve) => {
       let i = 0;
       const img = new Image();
-      img.alt = n === 1 ? match.name : `Made by ${match.name}`;
+      img.alt = n === 1 ? person.name : `Made by ${person.name}`;
+      img.decoding = "async";
       img.onload = () => resolve(img);
       img.onerror = () => (++i < exts.length ? (img.src = `${base}-${n}.${exts[i]}`) : resolve(null));
       img.src = `${base}-${n}.${exts[0]}`;
     }));
-    Promise.all(slots).then((imgs) => {
-      if (lastResult.match !== match) return; // the person retook the quiz
+    return Promise.all(slots).then((imgs) => {
       const found = imgs.filter(Boolean);
       box.classList.add("n" + found.length);
       found.forEach((img) => box.appendChild(img));
-      // The portrait also goes on the share card, so redraw it now.
-      lastResult.portrait = imgs[0];
-      buildCards();
+      return imgs[0];
     });
+  }
+
+  // ---------- Famous matches: a swipeable carousel ----------
+  // Every match for the type gets a slide. The one shown first is picked at
+  // random. Whichever slide is showing is the one on the share card.
+  let slides = [];
+  let activeSlide = 0;
+  let settleTimer = null;
+
+  function renderMatches(t, startIndex) {
+    const track = $("match-track");
+    const dots = $("match-dots");
+    track.innerHTML = "";
+    dots.innerHTML = "";
+    slides = t.famous.map((person, i) => {
+      const el = document.createElement("article");
+      el.className = "match-slide";
+      el.setAttribute("aria-roledescription", "slide");
+      el.setAttribute("aria-label", `${i + 1} of ${t.famous.length}`);
+      const box = document.createElement("div");
+      box.className = "collage";
+      const credit = document.createElement("p");
+      credit.className = "credit";
+      credit.textContent = person.credit || "";
+      const name = document.createElement("p");
+      name.className = "match-name";
+      name.textContent = person.name;
+      const why = document.createElement("p");
+      why.className = "match-why";
+      why.textContent = `${person.name} ${person.why}`;
+      el.append(box, credit, name, why);
+      track.appendChild(el);
+      const dot = document.createElement("span");
+      dots.appendChild(dot);
+      return { person, el, box, dot, portrait: null, loading: null };
+    });
+    activeSlide = -1;
+    const multi = slides.length > 1;
+    $("match-prev").hidden = $("match-next").hidden = dots.hidden = !multi;
+    requestAnimationFrame(() => goToSlide(startIndex, false));
+  }
+
+  // Photos load for the slide on screen first, then its neighbors.
+  function ensurePhotos(i) {
+    const sl = slides[i];
+    if (!sl || sl.loading) return;
+    const result = lastResult;
+    sl.loading = loadPhotos(sl.person, sl.box).then((portrait) => {
+      sl.portrait = portrait;
+      if (lastResult === result && i === activeSlide) setActiveSlide(i, true);
+    });
+  }
+
+  function goToSlide(i, smooth = true) {
+    const n = slides.length;
+    if (!n) return;
+    const wraps = i < 0 || i >= n;
+    i = (i + n) % n;
+    const track = $("match-track");
+    // Wrapping from the last slide to the first jumps instead of sweeping back.
+    const behavior = smooth && !wraps && !reduceMotion ? "smooth" : "auto";
+    track.scrollTo({ left: i * track.clientWidth, behavior });
+    setActiveSlide(i);
+  }
+
+  // The slide actually on screen, read from the scroll position.
+  function shownSlide() {
+    const track = $("match-track");
+    return Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  }
+
+  function setActiveSlide(i, force) {
+    if (i === activeSlide && !force && lastResult.match === slides[i].person) return;
+    activeSlide = i;
+    slides.forEach((sl, j) => sl.dot.classList.toggle("on", j === i));
+    ensurePhotos(i);
+    ensurePhotos((i + 1) % slides.length);
+    ensurePhotos((i - 1 + slides.length) % slides.length);
+    lastResult.match = slides[i].person;
+    lastResult.portrait = slides[i].portrait;
+    // Wait until swiping stops before redrawing the share card.
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
+      updateShareLinks();
+      buildCards();
+    }, 350);
+  }
+
+  $("match-track").addEventListener("scroll", () => {
+    const track = $("match-track");
+    const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    if (i !== activeSlide && slides[i]) setActiveSlide(i);
+  }, { passive: true });
+  $("match-prev").addEventListener("click", () => goToSlide(shownSlide() - 1));
+  $("match-next").addEventListener("click", () => goToSlide(shownSlide() + 1));
+  $("match-track").addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); goToSlide(shownSlide() + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); goToSlide(shownSlide() - 1); }
+  });
+  window.addEventListener("resize", () => {
+    if (slides.length) $("match-track").scrollLeft = activeSlide * $("match-track").clientWidth;
+  });
+
+  // ---------- Also in your club: a slow ticker of names ----------
+  // Names come at random from the type's larger "club" list. They are not links.
+  const CLUB_SIZE = 8;
+
+  function renderClub(t) {
+    const track = $("club-track");
+    track.innerHTML = "";
+    const names = shuffle(t.club || []).slice(0, CLUB_SIZE);
+    if (!names.length) return;
+    // The list is drawn twice so the loop is seamless; the copy is hidden from screen readers.
+    [false, true].forEach((copy) => {
+      const ul = document.createElement("ul");
+      if (copy) ul.setAttribute("aria-hidden", "true");
+      names.forEach((n) => {
+        const li = document.createElement("li");
+        li.textContent = n;
+        ul.appendChild(li);
+      });
+      track.appendChild(ul);
+    });
+    track.style.setProperty("--club-duration", `${names.length * 4}s`);
   }
 
   // ---------- Sharing ----------
@@ -356,10 +462,14 @@
     return `I'm a ${t.name}${like}! ${t.emoji} Which kind of entrepreneur are you? Take the quiz and let's see if we'd make a good team:`;
   }
 
-  function setUpSharing() {
+  function updateShareLinks() {
     const link = typeUrl();
     $("share-whatsapp").href = `https://wa.me/?text=${encodeURIComponent(shareText() + " " + link)}`;
     $("share-facebook").href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`;
+  }
+
+  function setUpSharing() {
+    updateShareLinks();
     $("btn-share-card").hidden = !canShareFiles();
     $("card-preview").hidden = true;
     $("copy-msg").textContent = "";

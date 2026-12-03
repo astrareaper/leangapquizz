@@ -25,8 +25,10 @@ const DECIDER_POINTS = 2;
 // "teamLine" finishes the sentence "A ... who ..." in the team section.
 // "trait" is the hidden trait the quiz measures for this type.
 // The result screen shows it as "What the hat noticed".
-// "famous" lists well-known entrepreneurs who fit this type.
-// The result screen picks one as the main match and lists the rest.
+// "famous" lists well-known entrepreneurs who fit this type. Each gets a slide in
+// the result's carousel, with photos; the first slide shown is picked at random.
+// "club" is a longer list of names only. The result shows 8 of them at random,
+// drifting sideways under "Also in your club".
 // Photos: put them in the images folder, named after the entrepreneur:
 //   images/coco-chanel-1.jpg  (portrait)
 //   images/coco-chanel-2.jpg  (something they made)
@@ -59,6 +61,7 @@ const TYPES = {
       { name: "Walt Disney", why: "built a company around characters and stories that people fall in love with.", credit: "" },
       { name: "Virgil Abloh", why: "mixed streetwear, art, and luxury fashion into a style that a whole generation copied.", credit: "" },
     ],
+    club: ["Ralph Lauren", "Estée Lauder", "Rihanna", "Giorgio Armani", "Yves Saint Laurent", "Oprah Winfrey", "Richard Branson", "Tory Burch", "Diane von Furstenberg", "Kevin Systrom", "Emily Weiss", "Jony Ive"],
   },
   brain: {
     name: "Brain",
@@ -85,6 +88,7 @@ const TYPES = {
       { name: "Howard Schultz", why: "watched how people used the espresso bars of Milan, then brought that experience to Starbucks.", credit: "" },
       { name: "Madam C. J. Walker", why: "listened to the women around her and built hair-care products for needs others ignored.", credit: "" },
     ],
+    club: ["Jeff Bezos", "Melanie Perkins", "Reed Hastings", "Whitney Wolfe Herd", "Anita Roddick", "Tony Hsieh", "Jessica Alba", "Daniel Ek", "Ingvar Kamprad", "Arianna Huffington", "Evan Spiegel", "Stewart Butterfield"],
   },
   builder: {
     name: "Builder",
@@ -111,6 +115,7 @@ const TYPES = {
       { name: "Thomas Edison", why: "ran a lab that turned ideas into working inventions, again and again.", credit: "" },
       { name: "Henry Ford", why: "rebuilt how cars were made so that ordinary families could afford one.", credit: "" },
     ],
+    club: ["Bill Gates", "Mark Zuckerberg", "Larry Page", "Sergey Brin", "Yvon Chouinard", "Soichiro Honda", "Nikola Tesla", "The Wright brothers", "Palmer Luckey", "Garrett Morgan", "Margaret Knight", "Akio Morita"],
   },
   bizdev: {
     name: "Business Developer",
@@ -137,6 +142,7 @@ const TYPES = {
       { name: "Ray Kroc", why: "saw how a small burger stand could become a system, and scaled McDonald's worldwide.", credit: "" },
       { name: "Mary Kay Ash", why: "built a sales network of thousands of women with clear goals and rewards.", credit: "" },
     ],
+    club: ["Sam Walton", "Jack Ma", "Andrew Carnegie", "John D. Rockefeller", "Michael Bloomberg", "Mark Cuban", "Lorenzo Zambrano", "Daymond John", "Masayoshi Son", "J. P. Morgan", "Robert F. Smith", "Ricardo Salinas Pliego"],
   },
 };
 

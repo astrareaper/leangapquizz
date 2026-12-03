@@ -11,7 +11,7 @@ The quiz is a guide for self-reflection, not a validated psychological test. It 
 - **Indirect questions, fresh on every retake.** 12 questions from a pool of 40, with no repeats across three attempts in a row. Answers describe everyday situations and never name a type.
 - **Adaptive deciders.** When the top two types are close, up to four quick "this or that" questions settle it. Students with a clear result skip them. On average a quiz is about 14 questions.
 - **Hidden, weighted scoring.** Each answer gives points to one or more types. The result is one clear type, with no percentages. A tiebreaker question settles ties.
-- **Results written to hype, inform, and get shared.** A famous entrepreneur match with a photo collage, three named skills, the student's role on a Leangap team, an honest "watch out for" line, and a call to find co-founders.
+- **Results written to hype, inform, and get shared.** A swipeable carousel of famous entrepreneurs who think alike, each with a photo collage, and a slowly moving line of more names from the same "club". Then three named skills, the student's role on a Leangap team, an honest "watch out for" line, and a call to find co-founders.
 - **Image sharing.** The browser draws a result card (4:5 for chats and feeds, 9:16 for stories). On phones it goes to the system share menu together with the text. On computers it downloads, and the text is copied to the clipboard.
 - **Link previews per type.** Shared links point to `t/<type>/`, so Facebook, WhatsApp, and other apps show that type's preview image.
 - **Leangap visual identity.** White, black, and red `#DD3048`, heavy headlines, and small uppercase buttons, matching leangap.org.
@@ -33,9 +33,9 @@ If the visitor has Leangap's own fonts installed (Centrano 2, Apercu Pro), the p
 
 | Path | What it holds |
 |---|---|
-| `index.html` | Screens: start, question, thinking, and result. Also holds the Open Graph tags for the main page. |
+| `index.html` | Screens: start, question, thinking, and result. Also holds the Open Graph tags for the main page and the Apply link (https://apply.leangap.org/). |
 | `styles.css` | Brand tokens (top of the file), layout, collage, share tiles, and motion. |
-| `app.js` | Quiz flow, scoring, tiebreaker, results, photo collage, card drawing, and sharing. |
+| `app.js` | Quiz flow (fresh questions, deciders, tiebreaker), scoring, results, match carousel, club ticker, card drawing, and sharing. |
 | `questions.js` | All content: the four types (texts, skills, famous matches), the 40-question pool, the 24 deciders, the tiebreaker, and the thinking-screen lines. |
 | `images/<name>-1.jpg … -3.jpg` | Photos for each famous match. `1` is the portrait (it also goes on the share card), and `2` and `3` show their work. |
 | `images/icons/` | Share button icons. |
@@ -61,7 +61,7 @@ Use a local server, not `file://`. Browsers block exporting the share card from 
 All content lives in `questions.js`.
 
 - **Type texts:** `tagline`, `description`, `skills`, `onTeam`, `watchOut`, `teamLine`, and `trait` on each entry of `TYPES`. Keep the core meaning of the Leangap application's definition of each type.
-- **Famous matches:** the `famous` list on each type. The photo file names come from the name, in lowercase with dashes, so "Madam C. J. Walker" becomes `madam-c-j-walker-1.jpg`. `.jpg`, `.jpeg`, `.png`, and `.webp` all work, and missing photos are skipped. Keep photos under about 300 KB (900 px on the long side is plenty). Fill in `credit` when a photo's license asks for credit.
+- **Famous matches:** the `famous` list on each type. Each gets a carousel slide with photos, and the first slide shown is random. The card a student shares shows whichever match is on screen. The `club` list is names only: the result shows 8 at random, moving sideways under "Also in your club". The photo file names come from the name, in lowercase with dashes, so "Madam C. J. Walker" becomes `madam-c-j-walker-1.jpg`. `.jpg`, `.jpeg`, `.png`, and `.webp` all work, and missing photos are skipped. Keep photos under about 300 KB (900 px on the long side is plenty). Fill in `credit` when a photo's license asks for credit.
 - **Questions:** read the rules in `DESIGN.md` first. Then run `node tools/check_questions.js` and `node tools/simulate.js`. Every type must keep the same total of points.
 
 After you change a type's name, emoji, or tagline, or the site's address, rebuild the link previews:
@@ -98,7 +98,8 @@ The quiz design draws on four lines of research. `DESIGN.md` has the details and
 
 ## Accessibility and performance
 
-- Motion respects `prefers-reduced-motion`.
+- Motion respects `prefers-reduced-motion`. The club names stop moving and wrap instead, and the carousel jumps instead of sliding.
+- The carousel works by swipe, by the arrow buttons, and by the left and right keys.
 - Buttons have visible focus rings, and share tiles have text labels as well as icons.
 - Only the matched entrepreneur's three photos load, after the result appears.
 - The share card is drawn locally on a `<canvas>`. Nothing is uploaded.
