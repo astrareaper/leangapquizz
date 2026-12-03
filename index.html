@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What Kind of Entrepreneur Are You? | Leangap</title>
+  <meta name="description" content="Answer 10 quick questions to find your entrepreneur type: Brander, Brain, Builder, or Business Developer." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="wrap">
+
+    <!-- START SCREEN -->
+    <section id="screen-start" class="screen active">
+      <div class="hat" aria-hidden="true">🎩</div>
+      <h1>What kind of entrepreneur are you?</h1>
+      <p class="lead">
+        Every great startup team needs four kinds of people.
+        Answer 10 quick questions and the hat will tell you which one you are.
+      </p>
+      <div class="type-grid">
+        <div class="type-chip" style="--c:#a855f7">Brander</div>
+        <div class="type-chip" style="--c:#22c55e">Brain</div>
+        <div class="type-chip" style="--c:#3b82f6">Builder</div>
+        <div class="type-chip" style="--c:#f59e0b">Business Developer</div>
+      </div>
+      <button id="btn-start" class="btn primary">Put on the hat</button>
+      <p class="hint">Pick the answer that feels most like you. There are no wrong answers.</p>
+    </section>
+
+    <!-- QUESTION SCREEN -->
+    <section id="screen-quiz" class="screen">
+      <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+      <p id="q-count" class="q-count"></p>
+      <h2 id="q-text"></h2>
+      <div id="answers" class="answers" role="list"></div>
+      <button id="btn-back" class="btn ghost">← Back</button>
+    </section>
+
+    <!-- THINKING SCREEN -->
+    <section id="screen-thinking" class="screen">
+      <div class="hat wobble" aria-hidden="true">🎩</div>
+      <p id="thinking-line" class="thinking" aria-live="polite"></p>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="screen-result" class="screen">
+      <p class="you-are">You are a...</p>
+      <div id="result-card" class="result-card">
+        <div id="result-emoji" class="result-emoji"></div>
+        <h2 id="result-name"></h2>
+        <p id="result-desc"></p>
+        <ul id="result-strengths" class="strengths"></ul>
+      </div>
+
+      <h3>Your full mix</h3>
+      <div id="breakdown" class="breakdown"></div>
+
+      <p class="next-step">
+        Use this as a guide when you choose your entrepreneur type in the Leangap application.
+        You can still choose a different type if it fits you better.
+      </p>
+
+      <div class="actions">
+        <button id="btn-copy" class="btn primary">Copy my result</button>
+        <button id="btn-retake" class="btn ghost">Retake the quiz</button>
+      </div>
+      <p id="copy-msg" class="hint" aria-live="polite"></p>
+    </section>
+
+  </main>
+
+  <footer>Made for Leangap applicants</footer>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
