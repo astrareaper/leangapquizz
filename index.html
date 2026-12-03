@@ -68,20 +68,29 @@
       <p id="thinking-line" class="thinking" aria-live="polite"></p>
     </section>
 
-    <!-- RESULT SCREEN -->
+    <!-- RESULT SCREEN
+         Order: hype (type + famous match), then what you're good at,
+         then the friends you need (share). -->
     <section id="screen-result" class="screen">
       <p class="eyebrow">You are a</p>
       <div id="result-emoji" class="result-emoji" aria-hidden="true"></div>
       <h1 id="result-name" class="result-name"></h1>
       <p id="result-tagline" class="result-tagline"></p>
 
+      <div id="match" class="match-hero">
+        <div id="match-photos" class="collage"></div>
+        <p id="match-credit" class="credit"></p>
+        <p class="match-kicker">You think like</p>
+        <p id="match-name" class="match-name"></p>
+        <p class="match-why"><span id="match-name-2"></span> <span id="match-why"></span></p>
+        <p class="label small">Also in your club</p>
+        <ul id="match-others" class="also"></ul>
+      </div>
+
       <p id="result-desc" class="result-desc"></p>
 
-      <div class="panel">
-        <p class="label">What the quiz noticed</p>
-        <p id="result-trait" class="noticed"></p>
-        <ul id="result-strengths" class="strengths"></ul>
-      </div>
+      <h3>Skills you might not know you have</h3>
+      <ul id="result-skills" class="skills"></ul>
 
       <div class="two-col">
         <div class="panel">
@@ -94,32 +103,29 @@
         </div>
       </div>
 
-      <div id="match" class="panel match">
-        <p class="label">Your famous match</p>
-        <div id="match-photos" class="collage"></div>
-        <p id="match-credit" class="credit"></p>
-        <p class="match-line">You think like <strong id="match-name"></strong>, who <span id="match-why"></span></p>
-        <p class="label small">Also in your club</p>
-        <ul id="match-others" class="also"></ul>
+      <div class="panel">
+        <p class="label">What your answers say about you</p>
+        <p id="result-trait" class="noticed"></p>
       </div>
 
-      <h3>A startup needs all four</h3>
-      <p class="muted">Look for co-founders who cover what you don't:</p>
-      <ul id="team-others" class="team-others"></ul>
+      <div class="cofounders">
+        <h3>Now find your co-founders</h3>
+        <p class="muted">A startup needs all four. Send the quiz to your friends and find out who fills the gaps:</p>
+        <ul id="team-others" class="team-others"></ul>
+
+        <div class="share">
+          <a id="share-whatsapp" class="share-btn whatsapp" target="_blank" rel="noopener"><span class="share-icon" aria-hidden="true"></span>WhatsApp</a>
+          <a id="share-facebook" class="share-btn facebook" target="_blank" rel="noopener"><span class="share-icon" aria-hidden="true"></span>Facebook</a>
+          <button id="share-instagram" class="share-btn instagram" type="button"><span class="share-icon" aria-hidden="true"></span>Instagram</button>
+          <button id="btn-copy" class="share-btn copy" type="button"><span class="share-icon" aria-hidden="true"></span>Copy</button>
+        </div>
+        <p id="copy-msg" class="hint" aria-live="polite"></p>
+      </div>
 
       <p class="next-step">
         Use this as a guide when you choose your entrepreneur type in the Leangap application.
         You can still choose a different type if it fits you better.
       </p>
-
-      <p class="share-label">Share your result</p>
-      <div class="share">
-        <a id="share-whatsapp" class="share-btn whatsapp" target="_blank" rel="noopener"><span class="share-icon" aria-hidden="true"></span>WhatsApp</a>
-        <a id="share-facebook" class="share-btn facebook" target="_blank" rel="noopener"><span class="share-icon" aria-hidden="true"></span>Facebook</a>
-        <button id="share-instagram" class="share-btn instagram" type="button"><span class="share-icon" aria-hidden="true"></span>Instagram</button>
-        <button id="btn-copy" class="share-btn copy" type="button"><span class="share-icon" aria-hidden="true"></span>Copy</button>
-      </div>
-      <p id="copy-msg" class="hint" aria-live="polite"></p>
 
       <div class="actions">
         <button id="btn-retake" class="btn ghost">Retake the quiz</button>

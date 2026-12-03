@@ -244,10 +244,42 @@ h3 { font-size: 1.35rem; letter-spacing: -0.02em; margin: 40px 0 4px; }
 }
 .also li { background: var(--bg); border-radius: 3px; padding: 3px 10px; font-size: 0.82rem; color: var(--muted); }
 
-/* Famous match */
-.match { margin-top: 6px; }
-.match-line { font-size: 1.05rem; }
-.match-line strong { color: var(--red); }
+/* Famous match: the hype moment, right under the result */
+.match-hero {
+  border: 2px solid var(--text);
+  border-radius: var(--radius);
+  padding: 18px 20px 20px;
+  margin: 0 0 26px;
+  text-align: center;
+}
+.match-kicker { font-family: var(--head); font-weight: 700; margin: 6px 0 0; }
+.match-name {
+  font-family: var(--head);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 6vw, 2.6rem);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  margin: 2px 0 10px;
+}
+.match-why { margin: 0 auto 4px; max-width: 520px; }
+.match-hero .also { justify-content: center; }
+.match-hero .also li { background: var(--soft); }
+
+/* Hidden skills */
+.skills { list-style: none; padding: 0; margin: 10px 0 18px; display: grid; gap: 10px; }
+.skills li {
+  border-left: 3px solid var(--red);
+  background: var(--soft);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 12px 16px;
+}
+.skills strong { display: block; font-family: var(--head); font-size: 1.05rem; }
+
+/* Co-founders + share: the social moment */
+.cofounders { margin-top: 30px; }
+.cofounders h3 { margin-top: 0; }
+.cofounders .share { margin-top: 16px; }
+
 .collage {
   display: grid;
   grid-template-columns: 3fr 2fr;

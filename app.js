@@ -156,13 +156,22 @@
     $("result-tagline").textContent = t.tagline;
     $("result-desc").textContent = t.description;
     $("result-trait").textContent = t.trait;
-    fillList("result-strengths", t.strengths);
+    const skills = $("result-skills");
+    skills.innerHTML = "";
+    t.skills.forEach((sk) => {
+      const li = document.createElement("li");
+      const name = document.createElement("strong");
+      name.textContent = sk.name;
+      li.append(name, sk.why);
+      skills.appendChild(li);
+    });
     $("result-team").textContent = t.onTeam;
     $("result-watch").textContent = t.watchOut;
 
     $("match").style.display = match ? "" : "none";
     if (match) {
       $("match-name").textContent = match.name;
+      $("match-name-2").textContent = match.name;
       $("match-why").textContent = match.why;
       showPhotos(match);
       fillList("match-others", t.famous.filter((f) => f !== match).map((f) => f.name));
@@ -234,10 +243,9 @@
   // One short sentence about the result, used by every share option.
   function shareText() {
     const { winner, match } = lastResult;
-    const name = TYPES[winner].name;
-    return match
-      ? `I'm a ${name} entrepreneur, like ${match.name}! What kind of entrepreneur are you?`
-      : `I'm a ${name} entrepreneur! What kind of entrepreneur are you?`;
+    const t = TYPES[winner];
+    const like = match ? `, like ${match.name}` : "";
+    return `I'm a ${t.name}${like}! ${t.emoji} Which kind of entrepreneur are you? Take the quiz and let's see if we'd make a good team:`;
   }
 
   // Instagram has no web share link. On phones we share a story-sized

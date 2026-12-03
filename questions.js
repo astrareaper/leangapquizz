@@ -9,7 +9,10 @@
 const QUESTIONS_PER_QUIZ = 12;
 
 // The four entrepreneur types.
-// "tagline", "description", "onTeam", and "watchOut" are shown on the result screen.
+// The four types are the same as in the Leangap application. The text here is a
+// longer, more personal version that keeps the same meaning. Results are written to
+// hype people up, teach them something about their skills, and make them want to share.
+// "tagline", "description", "skills", "onTeam", and "watchOut" are shown on the result screen.
 // "teamLine" finishes the sentence "A ... who ..." in the team section.
 // "trait" is the hidden trait the quiz measures for this type.
 // The result screen shows it as "What the hat noticed".
@@ -26,17 +29,21 @@ const TYPES = {
     name: "Brander",
     color: "#a855f7",
     emoji: "🎨",
-    tagline: "You make people care.",
+    tagline: "You make people fall in love with an idea.",
     description:
-      "The Brander decides how a startup looks, sounds, and feels. You design the logo and the website, write the words on the landing page, and make the posts and ads that get people to stop scrolling. A great product that nobody notices still fails, so this job matters from day one. You care about how other people will experience something, and you often feel what is about to be popular before it is.",
+      "You set the vibe. Branding, graphics, ads, the whole look and feel of the product: that's your territory. You spot trends before they're trends, and you know exactly what makes people stop scrolling. A great product that nobody notices goes nowhere. You're the reason people notice.",
     onTeam:
-      "On a Leangap team, you own the brand, the landing page, and the social content. When your team launches to real customers, your work is the first thing they see.",
+      "At Leangap, you'd own the brand, the landing page, and the social posts. When your team launches to real customers, your work is the first thing they see.",
     watchOut:
-      "You can spend a long time polishing how something looks before anyone has said they want it. Ship a rough version, test it with real people, then make it beautiful.",
+      "You can polish how something looks before anyone has said they want it. Ship a rough version, test it with real people, then make it beautiful.",
     teamLine: "makes people notice the product and care about it",
     trait:
       "You notice how things look, sound, and feel, and you care how other people experience them. You like to express ideas, not only have them.",
-    strengths: ["Visual storytelling", "Trend spotting", "Ads and social content"],
+    skills: [
+      { name: "Taste", why: "You can tell what feels right and what feels off, and say why. Companies hire creative directors for exactly this." },
+      { name: "Storytelling", why: "You turn a product into a story people want to repeat. That is what great marketing really is." },
+      { name: "Reading a crowd", why: "You sense what people will like before it's popular. Brands pay for trend spotting." },
+    ],
     famous: [
       { name: "Coco Chanel", why: "turned her own sense of style into one of the most recognized brands in the world.", credit: "" },
       { name: "Steve Jobs", why: "obsessed over how products looked and felt, down to the box they came in.", credit: "" },
@@ -48,17 +55,21 @@ const TYPES = {
     name: "Brain",
     color: "#22c55e",
     emoji: "🔍",
-    tagline: "You find the real problem.",
+    tagline: "You see what everyone else misses.",
     description:
-      "The Brain is the detective of the team. You talk to people, ask questions, and listen for what they actually need, which is not always what they say. You join groups and clubs, read reviews, watch how people behave, and spot patterns others miss. Most startups fail because they build something nobody wants. You are the person who stops that from happening.",
+      "You're the detective of the crew. You chat with people every day, spot trends, and figure out what's really going on. You join groups and clubs just to understand people better. Most startups fail because they build something nobody wants. You're the one who finds out what people truly need before anyone builds anything.",
     onTeam:
-      "On a Leangap team, you run the customer interviews and surveys, collect what you learn, and tell the team what to build next and what to drop.",
+      "At Leangap, you'd run the customer interviews and surveys, and tell your team what to build next and what to drop.",
     watchOut:
-      "You can keep researching when it is time to decide. Set a date, make the call with what you know, and keep learning as you go.",
+      "You can keep researching when it's time to decide. Set a date, make the call with what you know, and keep learning as you go.",
     teamLine: "finds out what customers really need",
     trait:
       "You are curious about people and why they do what they do. You ask questions first and look for the real problem behind the obvious one.",
-    strengths: ["Customer interviews", "Research", "Finding real problems"],
+    skills: [
+      { name: "Customer discovery", why: "Asking the right questions and hearing the real problem behind the answer. Founders spend years learning this." },
+      { name: "Empathy as data", why: "You notice how people feel and why they act. That is the heart of user research." },
+      { name: "Pattern spotting", why: "A few conversations in, you see the trend. Analysts get paid to do that." },
+    ],
     famous: [
       { name: "Sara Blakely", why: "started Spanx by noticing a problem in her own closet that nobody had solved.", credit: "" },
       { name: "Brian Chesky", why: "lived in Airbnb hosts' homes to learn what they really needed.", credit: "" },
@@ -70,17 +81,21 @@ const TYPES = {
     name: "Builder",
     color: "#3b82f6",
     emoji: "🛠️",
-    tagline: "You make the idea real.",
+    tagline: "You turn ideas into real things.",
     description:
-      "The Builder turns ideas into something people can hold, use, or click. Maybe you code an app or a website. Maybe you build a physical prototype from whatever is around. You want to know how things work, and you feel best when something you made finally works. Without a Builder, a startup is only a pitch.",
+      "You're the tech wizard who brings ideas to life. A prototype made of cardboard, an app, a website: you make the idea exist. You want to know how things work, and nothing beats the moment something you built finally works. Without you, a startup is just a pitch.",
     onTeam:
-      "On a Leangap team, you build the first prototype and then the product customers pay for, and you fix it fast every time they find a problem.",
+      "At Leangap, you'd build the first prototype and then the product customers pay for, and fix it fast every time they find a problem.",
     watchOut:
-      "You may want to keep improving the product instead of showing it to customers. An unfinished version in a customer's hands teaches more than a perfect one on your laptop.",
+      "You may want to keep improving the product instead of showing it. An unfinished version in a customer's hands teaches more than a perfect one on your laptop.",
     teamLine: "turns the idea into a working product",
     trait:
       "You think with your hands. You want to know how things work, and you feel best when something you made actually works.",
-    strengths: ["Prototyping", "Coding and making", "Solving technical problems"],
+    skills: [
+      { name: "Prototyping", why: "Making a fast, rough version to test an idea. Almost every great product started this way." },
+      { name: "Debugging", why: "When something breaks, you dig in instead of giving up. Engineers do this all day." },
+      { name: "Learning by doing", why: "You pick up new tools by trying them. That skill outlasts any single tool." },
+    ],
     famous: [
       { name: "Steve Wozniak", why: "designed and built the first Apple computer himself.", credit: "" },
       { name: "James Dyson", why: "made thousands of prototypes before his bagless vacuum finally worked.", credit: "" },
@@ -92,17 +107,21 @@ const TYPES = {
     name: "Business Developer",
     color: "#f59e0b",
     emoji: "📈",
-    tagline: "You make it work as a business.",
+    tagline: "You turn a good idea into a real business.",
     description:
-      "The Business Developer keeps the startup alive as a business. You work with numbers, data, and logic: what the product costs to make, what to charge, how many customers the team needs. You also go out and get those customers. You sell, you negotiate, and you set goals the team can measure. You look ahead and turn a good idea into a plan.",
+      "You're the project coordinator who keeps everything on track. You use data, math, and logic to watch the money, set goals, and drive sales. While others dream, you ask the questions that matter: what does it cost, what do we charge, how do we get there? That's how a project becomes a company.",
     onTeam:
-      "On a Leangap team, you own pricing, sales, and the numbers, and you keep the team on track to make real sales by Demo Day.",
+      "At Leangap, you'd own pricing, sales, and the numbers, and keep your team on track to make real sales by Demo Day.",
     watchOut:
       "You can push for results before the product is ready, or judge ideas only by their numbers. Some of the best ideas look small at first.",
     teamLine: "turns the product into a business that sells",
     trait:
       "You look ahead. You like goals, plans, and progress you can measure, and you naturally think about what something is worth.",
-    strengths: ["Finance and data", "Sales", "Planning and coordination"],
+    skills: [
+      { name: "Thinking in numbers", why: "You can estimate what something is worth and check it. That is where finance starts." },
+      { name: "Persuasion", why: "You can explain why something is a good deal. That is sales, and every founder needs it." },
+      { name: "Planning", why: "You break a big goal into steps and deadlines. Whole careers are built on this." },
+    ],
     famous: [
       { name: "Warren Buffett", why: "reads the numbers better than almost anyone and knows what a business is really worth.", credit: "" },
       { name: "Carlos Slim", why: "spotted undervalued companies and grew them into one of the largest business groups in Latin America.", credit: "" },
