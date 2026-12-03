@@ -162,6 +162,7 @@
       $("match").style.setProperty("--c", t.color);
       $("match-name").textContent = match.name;
       $("match-why").textContent = match.why;
+      showPhotos(match);
       $("match-others").innerHTML = "";
       t.famous.filter((f) => f !== match).forEach((f) => {
         const li = document.createElement("li");
@@ -196,6 +197,38 @@
 
     $("copy-msg").textContent = "";
     show("screen-result");
+  }
+
+  // "Coco Chanel" -> "coco-chanel", "Madam C. J. Walker" -> "madam-c-j-walker"
+  function photoName(name) {
+    return name
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  }
+
+  // Loads images/<name>-1, -2, -3 in any common format. Slots with no
+  // file are skipped, so the collage works with 0, 1, 2, or 3 photos.
+  function showPhotos(match) {
+    const box = $("match-photos");
+    box.innerHTML = "";
+    box.className = "collage";
+    $("match-credit").textContent = match.credit || "";
+    const base = "images/" + photoName(match.name);
+    const exts = ["jpg", "jpeg", "png", "webp"];
+    const slots = [1, 2, 3].map((n) => new Promise((resolve) => {
+      let i = 0;
+      const img = new Image();
+      img.alt = n === 1 ? match.name : `Made by ${match.name}`;
+      img.onload = () => resolve(img);
+      img.onerror = () => (++i < exts.length ? (img.src = `${base}-${n}.${exts[i]}`) : resolve(null));
+      img.src = `${base}-${n}.${exts[0]}`;
+    }));
+    Promise.all(slots).then((imgs) => {
+      if (lastResult.match !== match) return; // the person retook the quiz
+      const found = imgs.filter(Boolean);
+      box.classList.add("n" + found.length);
+      found.forEach((img) => box.appendChild(img));
+    });
   }
 
   // Link to the quiz itself, without any #hash or ?query.
