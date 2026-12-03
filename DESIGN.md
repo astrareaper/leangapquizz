@@ -57,7 +57,7 @@ Follow these rules when you write a new question:
 3. Each answer adds its points to the types in its "scores" field.
 4. The type with the most points wins.
 5. If two or more types tie, the app asks one tiebreaker question with only the tied types.
-6. The result screen shows each type's share of the total points.
+6. The result screen shows only the winning type. It never shows scores or percentages, because a split result ("40% Builder, 35% Brain") makes people doubt their answer.
 
 ## Balance check
 
@@ -66,6 +66,17 @@ Run this command in the project folder. You need Node.js. Each type must show th
 ```
 node -e 'const fs=require("fs");eval(fs.readFileSync("questions.js","utf8").replace(/const /g,"var "));const t={};QUESTIONS.forEach(q=>q.answers.forEach(a=>{for(const k in a.scores)t[k]=(t[k]||0)+a.scores[k]}));console.log(t)'
 ```
+
+## Fairness rules for the screens
+
+The quiz should feel neutral, so the screens follow these rules:
+
+1. The start screen does not list the four types. If people see the types first, many pick answers to get the type they already want.
+2. Answers never show type names, type colors, or icons. Every answer button looks the same.
+3. Questions and answers are shuffled for every attempt, so an answer's position does not push people toward it.
+4. The start screen says so in three short promises: no right answers, no hints, shuffled every time.
+5. The result shows one type. The other three appear as the teammates you need, not as scores you lost to.
+6. Each result includes a "Watch out for" line. Honest weak spots make the result more believable than praise alone.
 
 ## Ideas for later
 

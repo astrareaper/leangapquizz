@@ -113,15 +113,14 @@
     const winner = tiebreakPick || topTypes(s)[0];
     const famous = TYPES[winner].famous || [];
     const match = famous.length ? famous[Math.floor(Math.random() * famous.length)] : null;
-    lastResult = { winner, scores: s, match };
+    // Scores stay inside the app. The person sees one clear result, not a mix.
+    lastResult = { winner, match };
 
-    // Thinking animation: mention the top two types, then reveal.
-    const ranked = typeKeys.slice().sort((a, b) => s[b] - s[a]);
     const lines = [
-      "Hmm... let me see...",
-      THINKING_LINES[ranked[1]],
+      "Reading your answers...",
+      "Looking for the pattern...",
       THINKING_LINES[winner],
-      "I know! You are...",
+      "Got it. You are...",
     ];
     show("screen-thinking");
     let i = 0;
@@ -138,62 +137,58 @@
     }, 1300);
   }
 
-  function renderResult() {
-    const { winner, scores } = lastResult;
-    const t = TYPES[winner];
-    const total = Object.values(scores).reduce((x, y) => x + y, 0) || 1;
+  function fillList(id, items) {
+    const ul = $(id);
+    ul.innerHTML = "";
+    items.forEach((text) => {
+      const li = document.createElement("li");
+      li.textContent = text;
+      ul.appendChild(li);
+    });
+  }
 
-    const card = $("result-card");
-    card.style.setProperty("--c", t.color);
+  function renderResult() {
+    const { winner, match } = lastResult;
+    const t = TYPES[winner];
+
     $("result-emoji").textContent = t.emoji;
     $("result-name").textContent = t.name;
+    $("result-tagline").textContent = t.tagline;
     $("result-desc").textContent = t.description;
     $("result-trait").textContent = t.trait;
-    $("result-strengths").innerHTML = "";
-    t.strengths.forEach((str) => {
-      const li = document.createElement("li");
-      li.textContent = str;
-      $("result-strengths").appendChild(li);
-    });
+    fillList("result-strengths", t.strengths);
+    $("result-team").textContent = t.onTeam;
+    $("result-watch").textContent = t.watchOut;
 
-    const { match } = lastResult;
     $("match").style.display = match ? "" : "none";
     if (match) {
-      $("match").style.setProperty("--c", t.color);
       $("match-name").textContent = match.name;
       $("match-why").textContent = match.why;
       showPhotos(match);
-      $("match-others").innerHTML = "";
-      t.famous.filter((f) => f !== match).forEach((f) => {
-        const li = document.createElement("li");
-        li.textContent = f.name;
-        $("match-others").appendChild(li);
-      });
+      fillList("match-others", t.famous.filter((f) => f !== match).map((f) => f.name));
     }
+
+    // The other three types, shown as the teammates you need. No scores.
+    const team = $("team-others");
+    team.innerHTML = "";
+    typeKeys.filter((k) => k !== winner).forEach((k) => {
+      const li = document.createElement("li");
+      const icon = document.createElement("span");
+      icon.className = "t-emoji";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = TYPES[k].emoji;
+      const text = document.createElement("span");
+      const name = document.createElement("strong");
+      name.textContent = `A ${TYPES[k].name}`;
+      text.append(name, ` who ${TYPES[k].teamLine}.`);
+      li.append(icon, text);
+      team.appendChild(li);
+    });
 
     const url = encodeURIComponent(quizUrl());
     const msg = encodeURIComponent(shareText() + " " + quizUrl());
     $("share-whatsapp").href = `https://wa.me/?text=${msg}`;
     $("share-facebook").href = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
-
-    const bd = $("breakdown");
-    bd.innerHTML = "";
-    typeKeys
-      .slice()
-      .sort((a, b) => scores[b] - scores[a])
-      .forEach((k) => {
-        const pct = Math.round((scores[k] / total) * 100);
-        const row = document.createElement("div");
-        row.className = "bar-row";
-        row.innerHTML =
-          `<span style="color:${TYPES[k].color}">${TYPES[k].name}</span>` +
-          `<div class="bar-track"><div class="bar-fill" style="background:${TYPES[k].color}"></div></div>` +
-          `<span class="bar-pct">${pct}%</span>`;
-        bd.appendChild(row);
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => (row.querySelector(".bar-fill").style.width = pct + "%"))
-        );
-      });
 
     $("copy-msg").textContent = "";
     show("screen-result");
@@ -248,7 +243,8 @@
   // Instagram has no web share link. On phones we share a story-sized
   // image through the phone's share menu (Instagram is one of the choices).
   // On computers we download the image so the person can post it.
-  function shareInstagram() {
+  async function shareInstagram() {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const canvas = storyImage();
     canvas.toBlob((blob) => {
       if (!blob) return;
@@ -271,57 +267,64 @@
     }, "image/png");
   }
 
-  // Draws a 1080 x 1920 story image of the result.
+  // Draws a 1080 x 1920 story image of the result, in Leangap's colors.
   function storyImage() {
     const { winner, match } = lastResult;
     const t = TYPES[winner];
     const W = 1080, H = 1920;
+    const RED = "#dd3048";
+    const css = getComputedStyle(document.documentElement);
+    const head = css.getPropertyValue("--head").trim() || "Arial, sans-serif";
+    const body = css.getPropertyValue("--body").trim() || "Arial, sans-serif";
     const c = document.createElement("canvas");
     c.width = W; c.height = H;
     const x = c.getContext("2d");
-    const font = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-    const bg = x.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#0d0d0f");
-    bg.addColorStop(1, "#1d1d22");
-    x.fillStyle = bg;
+    x.fillStyle = "#ffffff";
     x.fillRect(0, 0, W, H);
-    x.fillStyle = t.color;
-    x.fillRect(0, 0, W, 24);
+    x.fillStyle = RED;
+    x.fillRect(0, 0, W, 20);
 
     x.textAlign = "center";
-    x.fillStyle = "#a1a1aa";
-    x.font = `500 52px ${font}`;
-    x.fillText("I'm a...", W / 2, 420);
+    x.fillStyle = "#000000";
+    x.font = `700 54px ${head}`;
+    x.fillText("I'm a", W / 2, 400);
 
-    x.font = `200px ${font}`;
-    x.fillText(t.emoji, W / 2, 700);
+    x.font = `190px ${body}`;
+    x.fillText(t.emoji, W / 2, 640);
 
-    x.fillStyle = t.color;
-    x.font = `800 ${t.name.length > 10 ? 96 : 130}px ${font}`;
-    x.fillText(t.name.toUpperCase(), W / 2, 900);
+    x.fillStyle = RED;
+    let size = 150;
+    do { x.font = `800 ${size}px ${head}`; size -= 4; } while (x.measureText(t.name).width > 940 && size > 60);
+    x.fillText(t.name, W / 2, 850);
 
-    let y = 1060;
+    x.fillStyle = "#000000";
+    x.font = `700 58px ${head}`;
+    x.fillText(t.tagline, W / 2, 960);
+
+    let y = 1140;
     if (match) {
-      x.fillStyle = "#a1a1aa";
-      x.font = `500 48px ${font}`;
+      x.fillStyle = "#5f5f66";
+      x.font = `500 46px ${body}`;
       x.fillText("I think like", W / 2, y);
-      x.fillStyle = "#ececf1";
-      x.font = `700 76px ${font}`;
+      x.fillStyle = "#000000";
+      x.font = `800 80px ${head}`;
       x.fillText(match.name, W / 2, y + 100);
-      y += 220;
+      y += 230;
     }
 
-    x.fillStyle = "#ececf1";
-    x.font = `500 44px ${font}`;
-    wrap(x, t.trait, W / 2, y, 860, 62, 4);
+    x.fillStyle = "#000000";
+    x.font = `400 42px ${body}`;
+    wrap(x, t.trait, W / 2, y, 860, 60, 4);
 
-    x.fillStyle = "#a1a1aa";
-    x.font = `600 46px ${font}`;
-    x.fillText("What kind of entrepreneur are you?", W / 2, H - 260);
-    x.fillStyle = t.color;
-    x.font = `500 38px ${font}`;
-    x.fillText(quizUrl().replace(/^https?:\/\//, ""), W / 2, H - 190);
+    x.fillStyle = "#f7f7f7";
+    x.fillRect(0, H - 330, W, 330);
+    x.fillStyle = "#000000";
+    x.font = `800 54px ${head}`;
+    x.fillText("What kind of entrepreneur are you?", W / 2, H - 205);
+    x.fillStyle = RED;
+    x.font = `500 38px ${body}`;
+    x.fillText(quizUrl().replace(/^https?:\/\//, ""), W / 2, H - 130);
     return c;
   }
 
@@ -343,14 +346,7 @@
   }
 
   function copyResult() {
-    const { scores } = lastResult;
-    const total = Object.values(scores).reduce((x, y) => x + y, 0) || 1;
-    const mix = typeKeys
-      .slice()
-      .sort((a, b) => scores[b] - scores[a])
-      .map((k) => `${TYPES[k].name} ${Math.round((scores[k] / total) * 100)}%`)
-      .join(", ");
-    const text = `${shareText()} (${mix}) ${quizUrl()}`;
+    const text = `${shareText()} ${quizUrl()}`;
 
     const done = () => ($("copy-msg").textContent = "Copied! Paste it anywhere.");
     const fail = () => ($("copy-msg").textContent = text);

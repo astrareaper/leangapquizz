@@ -9,6 +9,8 @@
 const QUESTIONS_PER_QUIZ = 12;
 
 // The four entrepreneur types.
+// "tagline", "description", "onTeam", and "watchOut" are shown on the result screen.
+// "teamLine" finishes the sentence "A ... who ..." in the team section.
 // "trait" is the hidden trait the quiz measures for this type.
 // The result screen shows it as "What the hat noticed".
 // "famous" lists well-known entrepreneurs who fit this type.
@@ -24,8 +26,14 @@ const TYPES = {
     name: "Brander",
     color: "#a855f7",
     emoji: "🎨",
+    tagline: "You make people care.",
     description:
-      "You're all about shaping the product or service vibe with killer branding, graphics, and ads. Your creative flair sets trends and makes the product look and feel just right.",
+      "The Brander decides how a startup looks, sounds, and feels. You design the logo and the website, write the words on the landing page, and make the posts and ads that get people to stop scrolling. A great product that nobody notices still fails, so this job matters from day one. You care about how other people will experience something, and you often feel what is about to be popular before it is.",
+    onTeam:
+      "On a Leangap team, you own the brand, the landing page, and the social content. When your team launches to real customers, your work is the first thing they see.",
+    watchOut:
+      "You can spend a long time polishing how something looks before anyone has said they want it. Ship a rough version, test it with real people, then make it beautiful.",
+    teamLine: "makes people notice the product and care about it",
     trait:
       "You notice how things look, sound, and feel, and you care how other people experience them. You like to express ideas, not only have them.",
     strengths: ["Visual storytelling", "Trend spotting", "Ads and social content"],
@@ -40,8 +48,14 @@ const TYPES = {
     name: "Brain",
     color: "#22c55e",
     emoji: "🔍",
+    tagline: "You find the real problem.",
     description:
-      "You're the detective of the crew, chatting everyday with people and potential customers, spotting trends, and figuring out what's going on. You enjoy joining social groups and clubs to learn what users truly need.",
+      "The Brain is the detective of the team. You talk to people, ask questions, and listen for what they actually need, which is not always what they say. You join groups and clubs, read reviews, watch how people behave, and spot patterns others miss. Most startups fail because they build something nobody wants. You are the person who stops that from happening.",
+    onTeam:
+      "On a Leangap team, you run the customer interviews and surveys, collect what you learn, and tell the team what to build next and what to drop.",
+    watchOut:
+      "You can keep researching when it is time to decide. Set a date, make the call with what you know, and keep learning as you go.",
+    teamLine: "finds out what customers really need",
     trait:
       "You are curious about people and why they do what they do. You ask questions first and look for the real problem behind the obvious one.",
     strengths: ["Customer interviews", "Research", "Finding real problems"],
@@ -56,8 +70,14 @@ const TYPES = {
     name: "Builder",
     color: "#3b82f6",
     emoji: "🛠️",
+    tagline: "You make the idea real.",
     description:
-      "You're the tech wizard who brings product ideas to life. Whether it's crafting a physical prototype or coding up an app or website, you're the one making sure the idea becomes reality.",
+      "The Builder turns ideas into something people can hold, use, or click. Maybe you code an app or a website. Maybe you build a physical prototype from whatever is around. You want to know how things work, and you feel best when something you made finally works. Without a Builder, a startup is only a pitch.",
+    onTeam:
+      "On a Leangap team, you build the first prototype and then the product customers pay for, and you fix it fast every time they find a problem.",
+    watchOut:
+      "You may want to keep improving the product instead of showing it to customers. An unfinished version in a customer's hands teaches more than a perfect one on your laptop.",
+    teamLine: "turns the idea into a working product",
     trait:
       "You think with your hands. You want to know how things work, and you feel best when something you made actually works.",
     strengths: ["Prototyping", "Coding and making", "Solving technical problems"],
@@ -72,8 +92,14 @@ const TYPES = {
     name: "Business Developer",
     color: "#f59e0b",
     emoji: "📈",
+    tagline: "You make it work as a business.",
     description:
-      "You're the project coordinator who guards the company's numbers using your skills in data, math, and logic to keep an eye on the finances and drive sales to boost the bottom line.",
+      "The Business Developer keeps the startup alive as a business. You work with numbers, data, and logic: what the product costs to make, what to charge, how many customers the team needs. You also go out and get those customers. You sell, you negotiate, and you set goals the team can measure. You look ahead and turn a good idea into a plan.",
+    onTeam:
+      "On a Leangap team, you own pricing, sales, and the numbers, and you keep the team on track to make real sales by Demo Day.",
+    watchOut:
+      "You can push for results before the product is ready, or judge ideas only by their numbers. Some of the best ideas look small at first.",
+    teamLine: "turns the product into a business that sells",
     trait:
       "You look ahead. You like goals, plans, and progress you can measure, and you naturally think about what something is worth.",
     strengths: ["Finance and data", "Sales", "Planning and coordination"],
