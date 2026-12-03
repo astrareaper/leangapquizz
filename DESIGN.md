@@ -1,0 +1,81 @@
+# Quiz Design Notes
+
+This file explains the psychology behind the quiz. Read it before you add or change questions.
+
+## Goal
+
+The quiz guides applicants to one of four types: Brander, Brain, Builder, or Business Developer. The questions do not name the types or ask about business skills directly. Each answer connects to a hidden trait.
+
+The quiz is a fun guide for self-reflection. It is not a validated psychological test. Do not use the result to accept or reject applicants.
+
+## Research basis
+
+### 1. Holland's six interest types (RIASEC)
+
+John Holland sorted work interests into six types: Realistic (doers), Investigative (thinkers), Artistic (creators), Social (helpers), Enterprising (persuaders), and Conventional (organizers). Types next to each other on his hexagon are similar. The quiz uses this map:
+
+| Quiz type | Main Holland types | Hidden trait the questions look for |
+|---|---|---|
+| Builder | Realistic, Investigative | Interest in objects, tools, and how things work. Satisfaction from a working result. |
+| Brain | Investigative, Social | Curiosity about people and causes. Questions before answers. |
+| Brander | Artistic | Attention to look, sound, mood, and audience. Need to express ideas. |
+| Business Developer | Enterprising, Conventional | Future focus, goals, order, and value. |
+
+### 2. Entrepreneurial passion (Cardon and others, 2013)
+
+Melissa Cardon and her co-authors describe three domains of entrepreneurial passion:
+
+- Inventing: look for new opportunities, create new products, and work with prototypes. The quiz splits this domain between Brain (look for opportunities) and Builder (make prototypes).
+- Founding: collect the money, people, and contacts that a new company needs. This domain matches Business Developer.
+- Developing: grow the company after launch. This domain also matches Business Developer.
+
+### 3. Big Five personality traits
+
+A meta-analysis by Zhao and Seibert (2006) found that entrepreneurs score higher than managers in openness and conscientiousness. The quiz uses openness to aesthetics for Brander, openness to ideas for Brain, and conscientiousness (goals, plans, and order) for Business Developer.
+
+### 4. Forced choice and social desirability
+
+People choose the answer that sounds best when one answer is clearly better. Research on forced-choice tests shows that this effect is smaller when all options in a question are equally attractive. For this reason, every question in this quiz has four answers that are all positive and equally attractive.
+
+## Question rules
+
+Follow these rules when you write a new question:
+
+1. Write one answer for each of the four types.
+2. Make all four answers equally attractive. No answer can sound lazy, mean, or wrong.
+3. Do not use the words brand, build, research, money, sales, business, or customer. These words show the type too clearly.
+4. Use everyday situations, objects, animals, or images. Examples: a locked box, a sound, a gift, a part of a ship.
+5. Make each answer show the hidden trait from the table above.
+6. Give the main answer 2 points for its type.
+7. If an answer also shows a neighboring trait, give 1 extra point to that type. Use only neighbors on the Holland hexagon.
+8. Keep the total points equal for all four types. Run the check below after each change.
+
+## Scoring
+
+1. The app picks 12 questions at random from the pool of 16.
+2. The app shuffles the order of the answers in each question.
+3. Each answer adds its points to the types in its "scores" field.
+4. The type with the most points wins.
+5. If two or more types tie, the app asks one tiebreaker question with only the tied types.
+6. The result screen shows each type's share of the total points.
+
+## Balance check
+
+Run this command in the project folder. You need Node.js. Each type must show the same total.
+
+```
+node -e 'const fs=require("fs");eval(fs.readFileSync("questions.js","utf8").replace(/const /g,"var "));const t={};QUESTIONS.forEach(q=>q.answers.forEach(a=>{for(const k in a.scores)t[k]=(t[k]||0)+a.scores[k]}));console.log(t)'
+```
+
+## Ideas for later
+
+- Collect anonymous results and compare them with the type that applicants choose on the form. Remove questions that do not agree with the chosen type.
+- Add a Spanish version of questions.js.
+
+## Sources
+
+- Holland Codes (RIASEC): https://en.wikipedia.org/wiki/Holland_Codes
+- EBSCO, Holland's theory of career choice: https://www.ebsco.com/research-starters/economics/hollands-theory-career-choice
+- Cardon, Gregoire, Stevens, and Patel (2013), Measuring entrepreneurial passion, Journal of Business Venturing 28(3): https://ideas.repec.org/a/eee/jbvent/v28y2013i3p373-396.html
+- Zhao and Seibert (2006), The Big Five personality dimensions and entrepreneurial status, Journal of Applied Psychology 91(2): https://pubmed.ncbi.nlm.nih.gov/16551182/
+- Cao and Drasgow (2019), Does forcing reduce faking? A meta-analytic review of forced-choice personality measures: https://experts.illinois.edu/en/publications/does-forcing-reduce-faking-a-meta-analytic-review-of-forced-choic/

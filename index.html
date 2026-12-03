@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>What Kind of Entrepreneur Are You? | Leangap</title>
-  <meta name="description" content="Answer 10 quick questions to find your entrepreneur type: Brander, Brain, Builder, or Business Developer." />
+  <meta name="description" content="Answer 12 quick questions to find your entrepreneur type: Brander, Brain, Builder, or Business Developer." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="What kind of entrepreneur are you?" />
+  <meta property="og:description" content="Brander, Brain, Builder, or Business Developer? Take the 12-question quiz and find out which famous entrepreneur you are like." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -16,7 +19,7 @@
       <h1>What kind of entrepreneur are you?</h1>
       <p class="lead">
         Every great startup team needs four kinds of people.
-        Answer 10 quick questions and the hat will tell you which one you are.
+        Answer 12 quick questions and the hat will tell you which one you are.
       </p>
       <div class="type-grid">
         <div class="type-chip" style="--c:#a855f7">Brander</div>
@@ -25,7 +28,7 @@
         <div class="type-chip" style="--c:#f59e0b">Business Developer</div>
       </div>
       <button id="btn-start" class="btn primary">Put on the hat</button>
-      <p class="hint">Pick the answer that feels most like you. There are no wrong answers.</p>
+      <p class="hint">Do not overthink it. Pick what feels right, even if it seems random.</p>
     </section>
 
     <!-- QUESTION SCREEN -->
@@ -50,7 +53,16 @@
         <div id="result-emoji" class="result-emoji"></div>
         <h2 id="result-name"></h2>
         <p id="result-desc"></p>
+        <p class="noticed-label">What the hat noticed</p>
+        <p id="result-trait" class="noticed"></p>
         <ul id="result-strengths" class="strengths"></ul>
+      </div>
+
+      <div id="match" class="match">
+        <p class="noticed-label">Your famous match</p>
+        <p class="match-line">You think like <strong id="match-name"></strong>, who <span id="match-why"></span></p>
+        <p class="also-label">Also in your club</p>
+        <ul id="match-others" class="also"></ul>
       </div>
 
       <h3>Your full mix</h3>
@@ -61,11 +73,18 @@
         You can still choose a different type if it fits you better.
       </p>
 
-      <div class="actions">
-        <button id="btn-copy" class="btn primary">Copy my result</button>
-        <button id="btn-retake" class="btn ghost">Retake the quiz</button>
+      <p class="share-label">Share your result</p>
+      <div class="share">
+        <a id="share-whatsapp" class="share-btn whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+        <a id="share-facebook" class="share-btn facebook" target="_blank" rel="noopener">Facebook</a>
+        <button id="share-instagram" class="share-btn instagram" type="button">Instagram</button>
+        <button id="btn-copy" class="share-btn copy" type="button">Copy</button>
       </div>
       <p id="copy-msg" class="hint" aria-live="polite"></p>
+
+      <div class="actions">
+        <button id="btn-retake" class="btn ghost">Retake the quiz</button>
+      </div>
     </section>
 
   </main>
