@@ -5,8 +5,9 @@
   const $ = (id) => document.getElementById(id);
   const typeKeys = Object.keys(TYPES);
 
+  let quiz = [];       // questions drawn from the pool for this attempt
   let order = [];      // shuffled answer order per question
-  let picks = [];      // chosen type per question
+  let picks = [];      // chosen answer (with its scores) per question
   let current = 0;
   let tiebreakPick = null;
   let lastResult = null;
@@ -27,8 +28,10 @@
   }
 
   function start() {
-    order = QUESTIONS.map((q) => shuffle(q.answers));
-    picks = new Array(QUESTIONS.length).fill(null);
+    const n = Math.min(QUESTIONS_PER_QUIZ, QUESTIONS.length);
+    quiz = shuffle(QUESTIONS).slice(0, n);
+    order = quiz.map((q) => shuffle(q.answers));
+    picks = new Array(n).fill(null);
     current = 0;
     tiebreakPick = null;
     show("screen-quiz");
@@ -37,12 +40,12 @@
 
   function renderQuestion(tieTypes) {
     const isTie = Array.isArray(tieTypes);
-    const q = isTie ? TIEBREAKER : QUESTIONS[current];
+    const q = isTie ? TIEBREAKER : quiz[current];
     const answers = isTie
       ? shuffle(TIEBREAKER.answers.filter((a) => tieTypes.includes(a.type)))
       : order[current];
 
-    const total = QUESTIONS.length;
+    const total = quiz.length;
     $("progress-bar").style.width = (isTie ? 100 : (current / total) * 100) + "%";
     $("q-count").textContent = isTie ? "Tiebreaker" : `Question ${current + 1} of ${total}`;
     $("q-text").textContent = q.text;
@@ -55,25 +58,25 @@
       b.className = "answer";
       b.setAttribute("role", "listitem");
       b.textContent = a.text;
-      if (!isTie && picks[current] === a.type) b.classList.add("picked");
-      b.addEventListener("click", () => choose(a.type, b, isTie));
+      if (!isTie && picks[current] === a) b.classList.add("picked");
+      b.addEventListener("click", () => choose(a, b, isTie));
       box.appendChild(b);
     });
   }
 
-  function choose(type, btn, isTie) {
+  function choose(answer, btn, isTie) {
     btn.classList.add("picked");
     document.querySelectorAll(".answer").forEach((b) => (b.disabled = true));
 
     setTimeout(() => {
       if (isTie) {
-        tiebreakPick = type;
+        tiebreakPick = answer.type;
         finish();
         return;
       }
-      picks[current] = type;
+      picks[current] = answer;
       current++;
-      if (current < QUESTIONS.length) {
+      if (current < quiz.length) {
         renderQuestion();
       } else {
         const tied = topTypes(score());
@@ -93,7 +96,10 @@
   function score() {
     const s = {};
     typeKeys.forEach((k) => (s[k] = 0));
-    picks.forEach((t) => { if (t) s[t]++; });
+    picks.forEach((a) => {
+      if (!a) return;
+      for (const k in a.scores) s[k] += a.scores[k];
+    });
     return s;
   }
 
@@ -133,13 +139,14 @@
   function renderResult() {
     const { winner, scores } = lastResult;
     const t = TYPES[winner];
-    const total = QUESTIONS.length;
+    const total = Object.values(scores).reduce((x, y) => x + y, 0) || 1;
 
     const card = $("result-card");
     card.style.setProperty("--c", t.color);
     $("result-emoji").textContent = t.emoji;
     $("result-name").textContent = t.name;
     $("result-desc").textContent = t.description;
+    $("result-trait").textContent = t.trait;
     $("result-strengths").innerHTML = "";
     t.strengths.forEach((str) => {
       const li = document.createElement("li");
@@ -172,7 +179,7 @@
 
   function copyResult() {
     const { winner, scores } = lastResult;
-    const total = QUESTIONS.length;
+    const total = Object.values(scores).reduce((x, y) => x + y, 0) || 1;
     const mix = typeKeys
       .slice()
       .sort((a, b) => scores[b] - scores[a])

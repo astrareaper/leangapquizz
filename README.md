@@ -1,6 +1,6 @@
 # Entrepreneur Type Quiz
 
-A short quiz for Leangap applicants. The quiz asks 10 questions and shows one of four entrepreneur types: Brander, Brain, Builder, or Business Developer.
+A short quiz for Leangap applicants. The quiz asks 12 indirect questions and shows one of four entrepreneur types: Brander, Brain, Builder, or Business Developer. DESIGN.md explains the psychology behind the questions.
 
 The site is plain HTML, CSS, and JavaScript. It has no build step and no server. GitHub Pages hosts it for free.
 
@@ -10,16 +10,18 @@ The site is plain HTML, CSS, and JavaScript. It has no build step and no server.
 |---|---|
 | `index.html` | Page layout and screens. |
 | `styles.css` | Colors, fonts, and animations. |
-| `questions.js` | Types, questions, answers, and hat lines. Edit this file to change the content. |
+| `questions.js` | Types, question pool, answer points, and hat lines. Edit this file to change the content. |
+| `DESIGN.md` | Research basis and rules for new questions. |
 | `app.js` | Quiz logic: scoring, tiebreaker, and results. |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are. |
 
 ## How scoring works
 
-1. Each answer gives 1 point to one type.
-2. The type with the most points wins.
-3. If two or more types tie, the quiz asks one tiebreaker question. The tiebreaker shows only the tied types.
-4. The result screen shows the winner and the percentage for each type.
+1. The app picks 12 questions at random from a pool of 16.
+2. Each answer gives hidden points to one or more types.
+3. The type with the most points wins.
+4. If two or more types tie, the quiz asks one tiebreaker question. The tiebreaker shows only the tied types.
+5. The result screen shows the winner and each type's share of the points.
 
 ## Publish the site on GitHub Pages
 
@@ -46,7 +48,7 @@ If your computer hides `.nojekyll`, upload the other files first. Then click **A
 4. Click **Commit changes**.
 5. Wait 1 to 10 minutes. Refresh the site.
 
-To add a question, copy one question block and change the text. Each answer must use one of these type keys: `brander`, `brain`, `builder`, `bizdev`.
+To add a question, read the rules in DESIGN.md first. Each answer must give points with these type keys: `brander`, `brain`, `builder`, `bizdev`.
 
 ## Test on your computer
 
