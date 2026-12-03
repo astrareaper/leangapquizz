@@ -78,6 +78,20 @@ The quiz should feel neutral, so the screens follow these rules:
 5. The result shows one type. The other three appear as the teammates you need, not as scores you lost to.
 6. Each result includes a "Watch out for" line. Honest weak spots make the result more believable than praise alone.
 
+## Motion and pictures (assessment)
+
+Goal: make the quiz feel immersive without slowing phones down or adding noise. Verdict: a middle ground.
+
+| Option | Verdict | Why |
+|---|---|---|
+| Slide and fade between questions, answers easing in one after another | **Added** | Gives the quiz a sense of moving forward. Uses only `transform` and `opacity`, which phones animate on the GPU without extra work. Adds about 0.4 s per question. |
+| Result sections rising in, a bouncing "thinking" screen | **Added** | Builds up to the reveal, the hype moment. Runs once per result. |
+| Respect for reduced motion | **Added** | When the visitor's system asks for reduced motion, every animation switches off and questions change instantly. |
+| An SVG illustration for each question | **Not added** | A picture of the scene leans toward some answers. A drawing of the attic box, for example, makes "study the lock" feel more natural than "imagine what's inside." That breaks fairness rule 2. It would also mean 16 custom drawings to redraw every time a question changes, and more to look at during a quiz meant to take about two minutes. |
+| Animated backgrounds, particles, video | **Not added** | Heavy on older phones and drains battery, without helping anyone answer. |
+
+If illustrations are tried later, test them first: run the quiz with and without art on two groups and compare the type mix. If the mix shifts, the art is steering answers.
+
 ## Ideas for later
 
 - Collect anonymous results and compare them with the type that applicants choose on the form. Remove questions that do not agree with the chosen type.

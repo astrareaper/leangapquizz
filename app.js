@@ -27,6 +27,27 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Slides the current question out, draws the next one, and slides it in.
+  // Only transform and opacity change, which phones animate cheaply.
+  function swapQuestion(draw, goingBack) {
+    const stage = $("q-stage");
+    const enter = () => {
+      draw();
+      stage.classList.remove("leaving", "entering", "back");
+      if (reduceMotion) return;
+      void stage.offsetWidth; // restart the animation
+      stage.classList.add("entering");
+      if (goingBack) stage.classList.add("back");
+      clearTimeout(stage._t);
+      stage._t = setTimeout(() => stage.classList.remove("entering", "back"), 700);
+    };
+    if (reduceMotion || !stage.textContent.trim()) return enter();
+    stage.classList.add("leaving");
+    setTimeout(enter, 180);
+  }
+
   function start() {
     const n = Math.min(QUESTIONS_PER_QUIZ, QUESTIONS.length);
     quiz = shuffle(QUESTIONS).slice(0, n);
@@ -34,8 +55,10 @@
     picks = new Array(n).fill(null);
     current = 0;
     tiebreakPick = null;
+    $("q-text").textContent = "";
+    $("answers").innerHTML = "";
     show("screen-quiz");
-    renderQuestion();
+    swapQuestion(() => renderQuestion());
   }
 
   function renderQuestion(tieTypes) {
@@ -77,19 +100,19 @@
       picks[current] = answer;
       current++;
       if (current < quiz.length) {
-        renderQuestion();
+        swapQuestion(() => renderQuestion());
       } else {
         const tied = topTypes(score());
-        if (tied.length > 1) renderQuestion(tied);
+        if (tied.length > 1) swapQuestion(() => renderQuestion(tied));
         else finish();
       }
-    }, 250);
+    }, 200);
   }
 
   function back() {
     if (current > 0) {
       current--;
-      renderQuestion();
+      swapQuestion(() => renderQuestion(), true);
     }
   }
 
@@ -194,12 +217,7 @@
       team.appendChild(li);
     });
 
-    const url = encodeURIComponent(quizUrl());
-    const msg = encodeURIComponent(shareText() + " " + quizUrl());
-    $("share-whatsapp").href = `https://wa.me/?text=${msg}`;
-    $("share-facebook").href = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
-
-    $("copy-msg").textContent = "";
+    setUpSharing();
     show("screen-result");
   }
 
@@ -232,15 +250,25 @@
       const found = imgs.filter(Boolean);
       box.classList.add("n" + found.length);
       found.forEach((img) => box.appendChild(img));
+      // The portrait also goes on the share card, so redraw it now.
+      lastResult.portrait = imgs[0];
+      buildCards();
     });
   }
 
-  // Link to the quiz itself, without any #hash or ?query.
+  // ---------- Sharing ----------
+
+  // Folder the quiz lives in, such as https://astrareaper.github.io/leangapquizz/
   function quizUrl() {
-    return location.origin + location.pathname;
+    return location.origin + location.pathname.replace(/[^/]*$/, "");
   }
 
-  // One short sentence about the result, used by every share option.
+  // Each type has a small page at t/<type>/ whose link preview shows that
+  // type's card (see tools/make_share_pages.py). People who open it land on the quiz.
+  function typeUrl() {
+    return quizUrl() + "t/" + lastResult.winner + "/";
+  }
+
   function shareText() {
     const { winner, match } = lastResult;
     const t = TYPES[winner];
@@ -248,95 +276,237 @@
     return `I'm a ${t.name}${like}! ${t.emoji} Which kind of entrepreneur are you? Take the quiz and let's see if we'd make a good team:`;
   }
 
-  // Instagram has no web share link. On phones we share a story-sized
-  // image through the phone's share menu (Instagram is one of the choices).
-  // On computers we download the image so the person can post it.
-  async function shareInstagram() {
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const canvas = storyImage();
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      const file = new File([blob], "my-entrepreneur-type.png", { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator
-          .share({ files: [file], text: shareText() + " " + quizUrl() })
-          .catch(() => {});
-        $("copy-msg").textContent = "Pick Instagram in the menu, then post it to your story.";
-      } else {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = file.name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        $("copy-msg").textContent = "Image saved. Post it to your Instagram story from your phone.";
-      }
-    }, "image/png");
+  function setUpSharing() {
+    const link = typeUrl();
+    $("share-whatsapp").href = `https://wa.me/?text=${encodeURIComponent(shareText() + " " + link)}`;
+    $("share-facebook").href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`;
+    $("btn-share-card").hidden = !canShareFiles();
+    $("card-preview").hidden = true;
+    $("copy-msg").textContent = "";
+    cards.feed = cards.story = null;
+    buildCards();
   }
 
-  // Draws a 1080 x 1920 story image of the result, in Leangap's colors.
-  function storyImage() {
-    const { winner, match } = lastResult;
+  function say(text) {
+    $("copy-msg").textContent = text;
+  }
+
+  // True on phones and browsers that can hand an image to other apps.
+  function canShareFiles() {
+    try {
+      const probe = new File(["x"], "x.png", { type: "image/png" });
+      return !!(navigator.canShare && navigator.canShare({ files: [probe] }));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Two cards: 4:5 for chats and feeds, 9:16 for stories.
+  const cards = { feed: null, story: null };
+  let buildId = 0;
+
+  async function buildCards() {
+    const id = ++buildId;
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    if (id !== buildId || !lastResult) return;
+    try {
+      const [feed, story] = await Promise.all([
+        toBlob(drawCard(1080, 1350)),
+        toBlob(drawCard(1080, 1920)),
+      ]);
+      if (id !== buildId) return;
+      cards.feed = feed;
+      cards.story = story;
+      const prev = $("card-preview");
+      if (prev._url) URL.revokeObjectURL(prev._url);
+      prev._url = URL.createObjectURL(feed);
+      prev.src = prev._url;
+      prev.hidden = false;
+    } catch (e) {
+      // A browser that blocks canvas export still gets the text and link buttons.
+      console.warn("Could not make the result card:", e);
+    }
+  }
+
+  const toBlob = (canvas) =>
+    new Promise((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("empty card"))), "image/png")
+    );
+
+  function fileFor(kind) {
+    const blob = cards[kind];
+    return blob ? new File([blob], `leangap-${lastResult.winner}-${kind}.png`, { type: "image/png" }) : null;
+  }
+
+  function download(file) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  // Opens the phone's share menu with the card and the text. Falls back to a download.
+  async function shareCard(kind, hint) {
+    const file = fileFor(kind);
+    if (!file) return say("Your card is still being made. Try again in a second.");
+    if (canShareFiles()) {
+      // Some apps drop the text when an image is shared, so copy it as well.
+      copyQuietly(shareText() + " " + typeUrl());
+      try {
+        await navigator.share({ files: [file], text: shareText() + " " + typeUrl() });
+        say(hint || "Shared! The text is also copied, in case the app left it out.");
+        return;
+      } catch (e) {
+        if (e.name === "AbortError") return;
+      }
+    }
+    download(file);
+    say(kind === "story"
+      ? "Image saved. Open Instagram on your phone and add it to your story."
+      : "Image saved. Attach it to a post or message, and paste the copied text with it.");
+    copyQuietly(shareText() + " " + typeUrl());
+  }
+
+  function copyQuietly(text) {
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).catch(() => {});
+  }
+
+  function copyResult() {
+    const text = `${shareText()} ${typeUrl()}`;
+    const done = () => say("Copied! Paste it anywhere.");
+    const fail = () => say(text);
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fail);
+    else fail();
+  }
+
+  // ---------- Drawing the card ----------
+
+  const LOGO = typeof Path2D === "function" ? new Path2D("M311.74,62.16V77c-7.38-11.25-24.35-17.43-36.8-17.89-37.36-1.2-70.84,29-70.84,72.4,0,43.16,32.19,73.32,70.93,72.22,11.9-.37,29.05-6.37,36.61-17.9v14.94h40V62.16Zm-35.6,104.22a35.69,35.69,0,1,1,35.69-35.69A35.66,35.66,0,0,1,276.14,166.38ZM0,200.88H40.3V0H.18Zm192.85-68.44c.09-43-28.59-73.32-70.09-73.32-40.68,0-71.2,30.9-71.2,72.31,0,42.61,30.06,72.31,72.86,72.31,30.06,0,52.29-13.93,63.73-36.44l-34.22-13.65c-6.36,10.33-14.48,16.7-29.51,16.7-17,0-31.73-11.71-33.11-27.86h101A70.9,70.9,0,0,0,192.85,132.44ZM91.68,116.21c1.66-13.1,14.75-25.36,30.89-25.36,16.42,0,29,10.6,30.62,25.27C153.1,116.21,91.68,116.21,91.68,116.21ZM448.61,59.12c-18.27,0-30.81,5.72-40.77,17.89V62.16H367.07V200.78h40.77V123.5c0-18.17,10.33-28.5,26-28.5,15.95,0,24.9,10.33,24.9,28.5v77.28h40.77V115.56C499.52,80.7,480.15,59.12,448.61,59.12Zm203.36,0H581.42c-38.92,0-70.56,32.46-70.56,72.31s31.54,72.31,70.56,72.31S652,171.36,652,131.43a73.28,73.28,0,0,0-9.68-36.62H652ZM581.32,166.38c-19.36,0-35.14-15.95-35.14-35.69S562,95,581.32,95s35.14,16,35.14,35.69S600.69,166.38,581.32,166.38Zm-70.55,52.67,141.11.18v40.12l-141.11-.18Zm260-156.89V77c-7.37-11.25-24.34-17.43-36.8-17.89-37.35-1.2-70.83,29-70.83,72.4,0,43.16,32.19,73.32,70.93,72.22,11.89-.37,29.05-6.37,36.61-17.9v14.94h40V62.16ZM735.07,166.38a35.69,35.69,0,1,1,35.69-35.69A35.72,35.72,0,0,1,735.07,166.38Zm91-104.22V259.35h40V185.84c7.56,11.53,24.72,17.53,36.61,17.9,38.74,1.1,70.93-29.06,70.93-72.22,0-43.44-33.48-73.6-70.83-72.4-12.45.46-29.42,6.64-36.8,17.89V62.16ZM866,130.69a35.69,35.69,0,1,1,35.69,35.69A35.65,35.65,0,0,1,866,130.69Z") : null;
+
+  function drawCard(W, H) {
+    const { winner, match, portrait } = lastResult;
     const t = TYPES[winner];
-    const W = 1080, H = 1920;
     const RED = "#dd3048";
     const css = getComputedStyle(document.documentElement);
     const head = css.getPropertyValue("--head").trim() || "Arial, sans-serif";
     const body = css.getPropertyValue("--body").trim() || "Arial, sans-serif";
-    const c = document.createElement("canvas");
-    c.width = W; c.height = H;
-    const x = c.getContext("2d");
+    const tall = H / W > 1.5;
 
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const x = c.getContext("2d");
     x.fillStyle = "#ffffff";
     x.fillRect(0, 0, W, H);
     x.fillStyle = RED;
-    x.fillRect(0, 0, W, 20);
+    x.fillRect(0, 0, W, 18);
 
-    x.textAlign = "center";
-    x.fillStyle = "#000000";
-    x.font = `700 54px ${head}`;
-    x.fillText("I'm a", W / 2, 400);
-
-    x.font = `190px ${body}`;
-    x.fillText(t.emoji, W / 2, 640);
-
-    x.fillStyle = RED;
-    let size = 150;
-    do { x.font = `800 ${size}px ${head}`; size -= 4; } while (x.measureText(t.name).width > 940 && size > 60);
-    x.fillText(t.name, W / 2, 850);
-
-    x.fillStyle = "#000000";
-    x.font = `700 58px ${head}`;
-    x.fillText(t.tagline, W / 2, 960);
-
-    let y = 1140;
-    if (match) {
-      x.fillStyle = "#5f5f66";
-      x.font = `500 46px ${body}`;
-      x.fillText("I think like", W / 2, y);
+    if (LOGO) {
+      const lw = 210;
+      x.save();
+      x.translate((W - lw) / 2, tall ? 110 : 76);
+      x.scale(lw / 999.02, lw / 999.02);
       x.fillStyle = "#000000";
-      x.font = `800 80px ${head}`;
-      x.fillText(match.name, W / 2, y + 100);
-      y += 230;
+      x.fill(LOGO);
+      x.restore();
     }
 
+    x.textAlign = "center";
+    let y = tall ? 380 : 250;
     x.fillStyle = "#000000";
-    x.font = `400 42px ${body}`;
-    wrap(x, t.trait, W / 2, y, 860, 60, 4);
+    x.font = `700 50px ${head}`;
+    x.fillText("I'm a", W / 2, y);
 
-    x.fillStyle = "#f7f7f7";
-    x.fillRect(0, H - 330, W, 330);
-    x.fillStyle = "#000000";
-    x.font = `800 54px ${head}`;
-    x.fillText("What kind of entrepreneur are you?", W / 2, H - 205);
+    y += tall ? 200 : 160;
+    x.font = `${tall ? 170 : 140}px ${body}`;
+    x.fillText(t.emoji, W / 2, y);
+
+    y += tall ? 200 : 165;
     x.fillStyle = RED;
-    x.font = `500 38px ${body}`;
-    x.fillText(quizUrl().replace(/^https?:\/\//, ""), W / 2, H - 130);
+    fitFont(x, t.name, 800, 150, 940, head);
+    x.fillText(t.name, W / 2, y);
+
+    y += 92;
+    x.fillStyle = "#000000";
+    x.font = `700 52px ${head}`;
+    y = wrap(x, t.tagline, W / 2, y, 900, 64, 2);
+
+    if (match) {
+      y += tall ? 70 : 50;
+      const r = tall ? 115 : 100;
+      const boxX = 80, boxW = W - 160, boxH = r * 2 + 44;
+      x.fillStyle = "#f7f7f7";
+      roundRect(x, boxX, y, boxW, boxH, 22);
+      x.fill();
+
+      let tx = boxX + 44;
+      if (portrait && portrait.naturalWidth) {
+        const cx = boxX + 22 + r, cy = y + boxH / 2;
+        x.save();
+        x.beginPath();
+        x.arc(cx, cy, r, 0, Math.PI * 2);
+        x.clip();
+        drawCover(x, portrait, cx - r, cy - r, r * 2, r * 2);
+        x.restore();
+        tx = cx + r + 40;
+      }
+      x.textAlign = "left";
+      x.fillStyle = "#5f5f66";
+      x.font = `500 40px ${body}`;
+      x.fillText("I think like", tx, y + boxH / 2 - 18);
+      x.fillStyle = "#000000";
+      fitFont(x, match.name, 800, 70, boxX + boxW - 36 - tx, head);
+      x.fillText(match.name, tx, y + boxH / 2 + 56);
+      x.textAlign = "center";
+      y += boxH;
+    }
+
+    if (tall) {
+      y += 100;
+      x.fillStyle = "#000000";
+      x.font = `400 42px ${body}`;
+      wrap(x, t.trait, W / 2, y, 880, 60, 4);
+    }
+
+    const fh = tall ? 300 : 210;
+    x.fillStyle = "#f7f7f7";
+    x.fillRect(0, H - fh, W, fh);
+    x.fillStyle = "#000000";
+    x.font = `800 52px ${head}`;
+    x.fillText("What kind of entrepreneur are you?", W / 2, H - fh + (tall ? 125 : 92));
+    x.fillStyle = RED;
+    x.font = `500 36px ${body}`;
+    x.fillText(quizUrl().replace(/^https?:\/\//, "").replace(/\/$/, ""), W / 2, H - fh + (tall ? 195 : 156));
     return c;
   }
 
-  // Writes text over several lines so it fits maxWidth.
+  // Largest font size (down to 40px) at which text fits maxWidth.
+  function fitFont(ctx, text, weight, size, maxWidth, family) {
+    do {
+      ctx.font = `${weight} ${size}px ${family}`;
+      size -= 4;
+    } while (ctx.measureText(text).width > maxWidth && size > 40);
+  }
+
+  // Draws an image to fill a box, cropped like CSS object-fit: cover,
+  // keeping more of the top, where faces usually are.
+  function drawCover(ctx, img, dx, dy, dw, dh) {
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const s = Math.max(dw / iw, dh / ih);
+    const sw = dw / s, sh = dh / s;
+    ctx.drawImage(img, (iw - sw) / 2, (ih - sh) * 0.25, sw, sh, dx, dy, dw, dh);
+  }
+
+  function roundRect(ctx, rx, ry, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(rx, ry, w, h, r);
+    else ctx.rect(rx, ry, w, h);
+  }
+
+  // Writes text over several lines so it fits maxWidth. Returns the last line's y.
   function wrap(ctx, text, cx, y, maxWidth, lineHeight, maxLines) {
     const words = text.split(" ");
     let line = "", lines = 0;
@@ -344,30 +514,27 @@
       const test = line ? line + " " + words[i] : words[i];
       if (ctx.measureText(test).width > maxWidth && line) {
         ctx.fillText(line, cx, y);
-        y += lineHeight; line = words[i];
-        if (++lines >= maxLines) return;
+        line = words[i];
+        if (++lines >= maxLines) return y;
+        y += lineHeight;
       } else {
         line = test;
       }
     }
     if (line) ctx.fillText(line, cx, y);
+    return y;
   }
-
-  function copyResult() {
-    const text = `${shareText()} ${quizUrl()}`;
-
-    const done = () => ($("copy-msg").textContent = "Copied! Paste it anywhere.");
-    const fail = () => ($("copy-msg").textContent = text);
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(done, fail);
-    } else {
-      fail();
-    }
-  }
-
   $("btn-start").addEventListener("click", start);
   $("btn-back").addEventListener("click", back);
   $("btn-retake").addEventListener("click", start);
   $("btn-copy").addEventListener("click", copyResult);
-  $("share-instagram").addEventListener("click", shareInstagram);
+  $("share-instagram").addEventListener("click", () =>
+    shareCard("story", "Shared! Pick Instagram and add it to your story."));
+  $("btn-share-card").addEventListener("click", () => shareCard("feed"));
+  $("btn-download").addEventListener("click", () => {
+    const file = fileFor("feed");
+    if (!file) return say("Your card is still being made. Try again in a second.");
+    download(file);
+    say("Image saved.");
+  });
 })();

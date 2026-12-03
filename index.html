@@ -8,6 +8,12 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="What kind of entrepreneur are you?" />
   <meta property="og:description" content="12 questions, no right answers. Find the role you play best on a startup team, and which famous entrepreneur thinks like you." />
+  <meta property="og:url" content="https://astrareaper.github.io/leangapquizz/" />
+  <meta property="og:image" content="https://astrareaper.github.io/leangapquizz/images/share/quiz.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Leangap quiz: What kind of entrepreneur are you?" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#ffffff" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,17 +42,17 @@
 
       <ul class="promises" aria-label="How the quiz works">
         <li>
-          <span class="promise-icon" aria-hidden="true">≠</span>
+          <span class="promise-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg></span>
           <strong>No right answers</strong>
           Every type is needed to build a company. None is better than another.
         </li>
         <li>
-          <span class="promise-icon" aria-hidden="true">?</span>
+          <span class="promise-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.6 3.6M6.6 6.6C3.9 8.3 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span>
           <strong>No hints</strong>
           The questions never say which type an answer points to, so just pick what feels like you.
         </li>
         <li>
-          <span class="promise-icon" aria-hidden="true">⇅</span>
+          <span class="promise-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></span>
           <strong>Shuffled every time</strong>
           Questions and answers come in a random order, so their position doesn't steer you.
         </li>
@@ -57,8 +63,10 @@
     <section id="screen-quiz" class="screen">
       <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
       <p id="q-count" class="q-count"></p>
-      <h2 id="q-text"></h2>
-      <div id="answers" class="answers" role="list"></div>
+      <div id="q-stage" class="q-stage">
+        <h2 id="q-text"></h2>
+        <div id="answers" class="answers" role="list"></div>
+      </div>
       <button id="btn-back" class="btn ghost">← Back</button>
     </section>
 
@@ -113,11 +121,21 @@
         <p class="muted">A startup needs all four. Send the quiz to your friends and find out who fills the gaps:</p>
         <ul id="team-others" class="team-others"></ul>
 
-        <div class="share">
-          <a id="share-whatsapp" class="share-btn whatsapp" target="_blank" rel="noopener"><span class="share-icon" aria-hidden="true"></span>WhatsApp</a>
-          <a id="share-facebook" class="share-btn facebook" target="_blank" rel="noopener"><span class="share-icon" aria-hidden="true"></span>Facebook</a>
-          <button id="share-instagram" class="share-btn instagram" type="button"><span class="share-icon" aria-hidden="true"></span>Instagram</button>
-          <button id="btn-copy" class="share-btn copy" type="button"><span class="share-icon" aria-hidden="true"></span>Copy</button>
+        <div class="share-card">
+          <img id="card-preview" class="card-preview" alt="Your result card" hidden />
+          <div class="share-card-side">
+            <p class="label">Your result card</p>
+            <p class="muted">Share the image and a link to the quiz, or save it to post later.</p>
+            <button id="btn-share-card" class="btn primary" type="button" hidden>Share my card <span class="arrow" aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+
+        <div class="share" role="group" aria-label="Share your result">
+          <a id="share-whatsapp" class="share-tile" target="_blank" rel="noopener"><img src="images/icons/whatsapp.png" alt="" width="52" height="52" /><span>WhatsApp</span></a>
+          <a id="share-facebook" class="share-tile" target="_blank" rel="noopener"><img src="images/icons/facebook.png" alt="" width="52" height="52" /><span>Facebook</span></a>
+          <button id="share-instagram" class="share-tile" type="button"><img src="images/icons/instagram.png" alt="" width="52" height="52" /><span>Instagram</span></button>
+          <button id="btn-download" class="share-tile" type="button"><img src="images/icons/download.svg" alt="" width="52" height="52" /><span>Save image</span></button>
+          <button id="btn-copy" class="share-tile" type="button"><img src="images/icons/copy.svg" alt="" width="52" height="52" /><span>Copy text</span></button>
         </div>
         <p id="copy-msg" class="hint" aria-live="polite"></p>
       </div>

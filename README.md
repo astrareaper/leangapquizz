@@ -1,70 +1,103 @@
-# Entrepreneur Type Quiz
+# Leangap Entrepreneur Quiz
 
-A short quiz for Leangap applicants. The quiz asks 12 indirect questions and shows one of four entrepreneur types: Brander, Brain, Builder, or Business Developer. DESIGN.md explains the psychology behind the questions.
+A 12-question quiz that tells Leangap applicants which of the four startup roles they play best: **Brander**, **Brain**, **Builder**, or **Business Developer**. These are the same four types students choose in the Leangap application. The quiz expands each one into a fuller result with a famous entrepreneur match, skills the student may not know they have, and a shareable result card.
 
-The site is plain HTML, CSS, and JavaScript. It has no build step and no server. GitHub Pages hosts it for free.
+**Live site:** https://astrareaper.github.io/leangapquizz/
 
-## Files
+The quiz is a guide for self-reflection, not a validated psychological test. It should not be used to accept or reject applicants.
 
-| File | Purpose |
+## Features
+
+- **Indirect questions.** 12 questions drawn at random from a pool of 16. Answers describe everyday situations and never name a type.
+- **Hidden, weighted scoring.** Each answer gives points to one or more types. The result is one clear type, with no percentages. A tiebreaker question settles ties.
+- **Results written to hype, inform, and get shared.** A famous entrepreneur match with a photo collage, three named skills, the student's role on a Leangap team, an honest "watch out for" line, and a call to find co-founders.
+- **Image sharing.** The browser draws a result card (4:5 for chats and feeds, 9:16 for stories). On phones it goes to the system share menu together with the text. On computers it downloads, and the text is copied to the clipboard.
+- **Link previews per type.** Shared links point to `t/<type>/`, so Facebook, WhatsApp, and other apps show that type's preview image.
+- **Leangap visual identity.** White, black, and red `#DD3048`, heavy headlines, and small uppercase buttons, matching leangap.org.
+- **Light motion.** Questions slide in and out, and result sections rise in. Motion uses only `transform` and `opacity`, and switches off when the visitor's system asks for reduced motion.
+
+## Tech
+
+Plain HTML, CSS, and JavaScript: no framework, no build step, no server, no tracking, and nothing stored. GitHub Pages serves the repository as it is.
+
+| Asset | Size |
 |---|---|
-| `index.html` | Page layout and screens. |
-| `styles.css` | Colors, fonts, and animations. |
-| `questions.js` | Types, question pool, answer points, and hat lines. Edit this file to change the content. |
-| `DESIGN.md` | Research basis and rules for new questions. |
-| `app.js` | Quiz logic: scoring, tiebreaker, and results. |
-| `.nojekyll` | Tells GitHub Pages to serve the files as they are. |
+| `index.html` + `styles.css` + `app.js` + `questions.js` | about 60 KB |
+| Photos for one result (3 images) | about 50 to 400 KB |
+| Fonts | Plus Jakarta Sans and DM Sans from Google Fonts |
 
-## How scoring works
+If the visitor has Leangap's own fonts installed (Centrano 2, Apercu Pro), the page uses those first.
 
-1. The app picks 12 questions at random from a pool of 16.
-2. Each answer gives hidden points to one or more types.
-3. The type with the most points wins.
-4. If two or more types tie, the quiz asks one tiebreaker question. The tiebreaker shows only the tied types.
-5. The result screen shows only the winning type. Scores and percentages stay hidden, so the person gets one clear answer instead of a mix.
-6. The result screen also shows a famous entrepreneur who fits the type, picked at random from that type's `famous` list in `questions.js`.
+## Project structure
 
-## Sharing
+| Path | What it holds |
+|---|---|
+| `index.html` | Screens: start, question, thinking, and result. Also holds the Open Graph tags for the main page. |
+| `styles.css` | Brand tokens (top of the file), layout, collage, share tiles, and motion. |
+| `app.js` | Quiz flow, scoring, tiebreaker, results, photo collage, card drawing, and sharing. |
+| `questions.js` | All content: the four types (texts, skills, famous matches), the question pool, the tiebreaker, and the thinking-screen lines. |
+| `images/<name>-1.jpg … -3.jpg` | Photos for each famous match. `1` is the portrait (it also goes on the share card), and `2` and `3` show their work. |
+| `images/icons/` | Share button icons. |
+| `images/share/` | 1200 × 630 link-preview images, one per type plus `quiz.png`. Generated. |
+| `t/<type>/index.html` | Link-preview pages for each type. They send visitors on to the quiz. Generated. |
+| `tools/make_share_pages.py` | Generates `t/` and `images/share/` from `questions.js`. |
+| `DESIGN.md` | Question-writing rules, scoring, the balance check, fairness rules, and the motion assessment. |
+| `.nojekyll` | Tells GitHub Pages to serve files as they are. |
 
-The result screen has WhatsApp, Facebook, Instagram, and Copy buttons. Their icons come from the free [Simple Icons](https://simpleicons.org) set (CC0 license), loaded from the jsDelivr CDN.
+## Run locally
 
-- **WhatsApp** opens a message with the result and a link to the quiz.
-- **Facebook** shares the link to the quiz. Facebook does not let a site prefill the post text, so the post shows the page title and description from `index.html`.
-- **Instagram** has no web share link. On a phone, the button opens the phone's share menu with a story-sized image of the result; the person picks Instagram there. On a computer, the button downloads the image instead.
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000
+```
 
-## Publish the site on GitHub Pages
+Use a local server, not `file://`. Browsers block exporting the share card from pages opened as files.
 
-1. Sign in to GitHub. If you do not have an account, create one at github.com.
-2. Click the **+** icon in the upper-right corner. Then click **New repository**.
-3. Type the name `entrepreneur-type-quiz`.
-4. Set the visibility to **Public**. A free account can publish Pages only from a public repository.
-5. Click **Create repository**.
-6. On the new repository page, click **uploading an existing file**.
-7. Drag all the files from this folder into the upload area. Include `.nojekyll`.
-8. Click **Commit changes**.
-9. Click **Settings**. Then click **Pages** in the sidebar.
-10. Under "Build and deployment", set **Source** to **Deploy from a branch**.
-11. Set the branch to **main** and the folder to **/(root)**. Then click **Save**.
-12. Wait up to 10 minutes. Open `https://<your-username>.github.io/entrepreneur-type-quiz/`.
+## Edit content
 
-If your computer hides `.nojekyll`, upload the other files first. Then click **Add file > Create new file**, type `.nojekyll` as the name, and commit the empty file.
+All content lives in `questions.js`.
 
-## Change the content
+- **Type texts:** `tagline`, `description`, `skills`, `onTeam`, `watchOut`, `teamLine`, and `trait` on each entry of `TYPES`. Keep the core meaning of the Leangap application's definition of each type.
+- **Famous matches:** the `famous` list on each type. The photo file names come from the name, in lowercase with dashes, so "Madam C. J. Walker" becomes `madam-c-j-walker-1.jpg`. `.jpg`, `.jpeg`, `.png`, and `.webp` all work, and missing photos are skipped. Keep photos under about 300 KB (900 px on the long side is plenty). Fill in `credit` when a photo's license asks for credit.
+- **Questions:** read the rules in `DESIGN.md` first, then run its balance check. Every type must keep the same total of points.
 
-1. Open `questions.js` on GitHub.
-2. Click the pencil icon to edit.
-3. Change the text inside the quotation marks.
-4. Click **Commit changes**.
-5. Wait 1 to 10 minutes. Refresh the site.
+After you change a type's name, emoji, or tagline, or the site's address, rebuild the link previews:
 
-To add a question, read the rules in DESIGN.md first. Each answer must give points with these type keys: `brander`, `brain`, `builder`, `bizdev`.
+```bash
+pip install playwright && playwright install chromium
+python3 tools/make_share_pages.py   # needs Node.js to read questions.js
+```
 
-## Test on your computer
+`SITE_URL` at the top of the script must match the live address.
 
-Open `index.html` in a web browser. No installation is necessary.
+## Deploy
 
-## Look and feel
+GitHub Pages builds from the root of `main` (Settings → Pages → Deploy from a branch → `main` / root). Every merge to `main` goes live within a few minutes.
 
-The quiz follows the Leangap website: white background, black text, one red accent (`#DD3048`), heavy headlines with tight letter spacing, and small uppercase buttons. The colors and fonts are at the top of `styles.css`.
+Facebook caches link previews. After you change a preview image, refresh it with the [Sharing Debugger](https://developers.facebook.com/tools/debug/).
 
-Leangap's own fonts, Centrano 2 and Apercu Pro, are paid fonts, so the quiz uses free Google Fonts that look similar: Plus Jakarta Sans for headlines and DM Sans for text. If Leangap has a web license for its fonts, add them to the site and they will be used automatically.
+## Methodology
+
+The quiz design draws on four lines of research. `DESIGN.md` has the details and the rules that follow from them.
+
+1. **Interest types.** Each quiz type maps to John Holland's RIASEC interest types. For example, Builder maps to Realistic and Investigative, and Brander to Artistic. The questions look for the hidden trait behind each type, not for business skills. Sources: [Holland Codes](https://en.wikipedia.org/wiki/Holland_Codes), [EBSCO: Holland's theory of career choice](https://www.ebsco.com/research-starters/economics/hollands-theory-career-choice).
+2. **Entrepreneurial passion.** Cardon and others describe three domains of entrepreneurial passion: inventing, founding, and developing. The quiz divides these among the four types. Source: [Cardon et al. (2013), *Journal of Business Venturing* 28(3)](https://ideas.repec.org/a/eee/jbvent/v28y2013i3p373-396.html).
+3. **Personality.** Entrepreneurs score higher on openness and conscientiousness, which the quiz uses for Brander, Brain, and Business Developer. Source: [Zhao & Seibert (2006), *Journal of Applied Psychology* 91(2)](https://pubmed.ncbi.nlm.nih.gov/16551182/).
+4. **Forced choice.** Every question offers four answers that are all equally attractive. People can't spot the "best" answer, which reduces faking. Sources: [Cao & Drasgow (2019)](https://experts.illinois.edu/en/publications/does-forcing-reduce-faking-a-meta-analytic-review-of-forced-choic/), [Wetzel, Frick & Brown, *Does multidimensional forced-choice prevent faking?*](https://kar.kent.ac.uk/id/document/3219920).
+
+**Why four types.** The four types follow the common startup-team model of designer, builder, and seller ("hipster, hacker, hustler"). Brain adds customer research, the step Leangap is built around. A study of 26,781 startups found that founders with larger, more personality-diverse teams had better outcomes. Source: [McCarthy et al. (2023), *The Science of Startups*](https://arxiv.org/abs/2302.07968). The type proposal in the project docs compares other frameworks, such as Belbin and Built for Growth.
+
+**Why one result and no percentages.** A split score ("40% Builder, 35% Brain") makes students doubt their answer. The other three types appear only as the co-founders they need.
+
+**Why an honest weak spot.** People accept vague, flattering descriptions as accurate, which is known as the Barnum effect. A specific "watch out for" line makes each result more falsifiable and more useful. Source: [Britannica: Barnum effect](https://www.britannica.com/science/Barnum-Effect).
+
+## Accessibility and performance
+
+- Motion respects `prefers-reduced-motion`.
+- Buttons have visible focus rings, and share tiles have text labels as well as icons.
+- Only the matched entrepreneur's three photos load, after the result appears.
+- The share card is drawn locally on a `<canvas>`. Nothing is uploaded.
+
+## License
+
+GPL-3.0. See `LICENSE`. Entrepreneur photos and brand icons belong to their owners and are used with permission. They are not covered by the code license.
