@@ -11,6 +11,8 @@ const QUESTIONS_PER_QUIZ = 12;
 // The four entrepreneur types.
 // "trait" is the hidden trait the quiz measures for this type.
 // The result screen shows it as "What the hat noticed".
+// "famous" lists well-known entrepreneurs who fit this type.
+// The result screen picks one as the main match and lists the rest.
 const TYPES = {
   brander: {
     name: "Brander",
@@ -21,6 +23,12 @@ const TYPES = {
     trait:
       "You notice how things look, sound, and feel, and you care how other people experience them. You like to express ideas, not only have them.",
     strengths: ["Visual storytelling", "Trend spotting", "Ads and social content"],
+    famous: [
+      { name: "Coco Chanel", why: "turned her own sense of style into one of the most recognized brands in the world." },
+      { name: "Steve Jobs", why: "obsessed over how products looked and felt, down to the box they came in." },
+      { name: "Walt Disney", why: "built a company around characters and stories that people fall in love with." },
+      { name: "Virgil Abloh", why: "mixed streetwear, art, and luxury fashion into a style that a whole generation copied." },
+    ],
   },
   brain: {
     name: "Brain",
@@ -31,6 +39,12 @@ const TYPES = {
     trait:
       "You are curious about people and why they do what they do. You ask questions first and look for the real problem behind the obvious one.",
     strengths: ["Customer interviews", "Research", "Finding real problems"],
+    famous: [
+      { name: "Sara Blakely", why: "started Spanx by noticing a problem in her own closet that nobody had solved." },
+      { name: "Brian Chesky", why: "lived in Airbnb hosts' homes to learn what they really needed." },
+      { name: "Howard Schultz", why: "watched how people used the espresso bars of Milan, then brought that experience to Starbucks." },
+      { name: "Madam C. J. Walker", why: "listened to the women around her and built hair-care products for needs others ignored." },
+    ],
   },
   builder: {
     name: "Builder",
@@ -41,6 +55,12 @@ const TYPES = {
     trait:
       "You think with your hands. You want to know how things work, and you feel best when something you made actually works.",
     strengths: ["Prototyping", "Coding and making", "Solving technical problems"],
+    famous: [
+      { name: "Steve Wozniak", why: "designed and built the first Apple computer himself." },
+      { name: "James Dyson", why: "made thousands of prototypes before his bagless vacuum finally worked." },
+      { name: "Thomas Edison", why: "ran a lab that turned ideas into working inventions, again and again." },
+      { name: "Henry Ford", why: "rebuilt how cars were made so that ordinary families could afford one." },
+    ],
   },
   bizdev: {
     name: "Business Developer",
@@ -51,6 +71,12 @@ const TYPES = {
     trait:
       "You look ahead. You like goals, plans, and progress you can measure, and you naturally think about what something is worth.",
     strengths: ["Finance and data", "Sales", "Planning and coordination"],
+    famous: [
+      { name: "Warren Buffett", why: "reads the numbers better than almost anyone and knows what a business is really worth." },
+      { name: "Carlos Slim", why: "spotted undervalued companies and grew them into one of the largest business groups in Latin America." },
+      { name: "Ray Kroc", why: "saw how a small burger stand could become a system, and scaled McDonald's worldwide." },
+      { name: "Mary Kay Ash", why: "built a sales network of thousands of women with clear goals and rewards." },
+    ],
   },
 };
 

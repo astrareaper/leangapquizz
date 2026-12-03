@@ -22,6 +22,15 @@ The site is plain HTML, CSS, and JavaScript. It has no build step and no server.
 3. The type with the most points wins.
 4. If two or more types tie, the quiz asks one tiebreaker question. The tiebreaker shows only the tied types.
 5. The result screen shows the winner and each type's share of the points.
+6. The result screen also shows a famous entrepreneur who fits the type, picked at random from that type's `famous` list in `questions.js`.
+
+## Sharing
+
+The result screen has WhatsApp, Facebook, Instagram, and Copy buttons.
+
+- **WhatsApp** opens a message with the result and a link to the quiz.
+- **Facebook** shares the link to the quiz. Facebook does not let a site prefill the post text, so the post shows the page title and description from `index.html`.
+- **Instagram** has no web share link. On a phone, the button opens the phone's share menu with a story-sized image of the result; the person picks Instagram there. On a computer, the button downloads the image instead.
 
 ## Publish the site on GitHub Pages
 
