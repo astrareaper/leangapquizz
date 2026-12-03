@@ -8,7 +8,8 @@ The quiz is a guide for self-reflection, not a validated psychological test. It 
 
 ## Features
 
-- **Indirect questions.** 12 questions drawn at random from a pool of 16. Answers describe everyday situations and never name a type.
+- **Indirect questions, fresh on every retake.** 12 questions from a pool of 40, with no repeats across three attempts in a row. Answers describe everyday situations and never name a type.
+- **Adaptive deciders.** When the top two types are close, up to four quick "this or that" questions settle it. Students with a clear result skip them. On average a quiz is about 14 questions.
 - **Hidden, weighted scoring.** Each answer gives points to one or more types. The result is one clear type, with no percentages. A tiebreaker question settles ties.
 - **Results written to hype, inform, and get shared.** A famous entrepreneur match with a photo collage, three named skills, the student's role on a Leangap team, an honest "watch out for" line, and a call to find co-founders.
 - **Image sharing.** The browser draws a result card (4:5 for chats and feeds, 9:16 for stories). On phones it goes to the system share menu together with the text. On computers it downloads, and the text is copied to the clipboard.
@@ -35,12 +36,14 @@ If the visitor has Leangap's own fonts installed (Centrano 2, Apercu Pro), the p
 | `index.html` | Screens: start, question, thinking, and result. Also holds the Open Graph tags for the main page. |
 | `styles.css` | Brand tokens (top of the file), layout, collage, share tiles, and motion. |
 | `app.js` | Quiz flow, scoring, tiebreaker, results, photo collage, card drawing, and sharing. |
-| `questions.js` | All content: the four types (texts, skills, famous matches), the question pool, the tiebreaker, and the thinking-screen lines. |
+| `questions.js` | All content: the four types (texts, skills, famous matches), the 40-question pool, the 24 deciders, the tiebreaker, and the thinking-screen lines. |
 | `images/<name>-1.jpg … -3.jpg` | Photos for each famous match. `1` is the portrait (it also goes on the share card), and `2` and `3` show their work. |
 | `images/icons/` | Share button icons. |
 | `images/share/` | 1200 × 630 link-preview images, one per type plus `quiz.png`. Generated. |
 | `t/<type>/index.html` | Link-preview pages for each type. They send visitors on to the quiz. Generated. |
 | `tools/make_share_pages.py` | Generates `t/` and `images/share/` from `questions.js`. |
+| `tools/check_questions.js` | Content checks: banned and hint words, answer length, point balance, Holland neighbors, deciders per pair. |
+| `tools/simulate.js` | Retake simulation: same result on retake, accuracy, quiz length, repeated questions. |
 | `DESIGN.md` | Question-writing rules, scoring, the balance check, fairness rules, and the motion assessment. |
 | `.nojekyll` | Tells GitHub Pages to serve files as they are. |
 
@@ -59,7 +62,7 @@ All content lives in `questions.js`.
 
 - **Type texts:** `tagline`, `description`, `skills`, `onTeam`, `watchOut`, `teamLine`, and `trait` on each entry of `TYPES`. Keep the core meaning of the Leangap application's definition of each type.
 - **Famous matches:** the `famous` list on each type. The photo file names come from the name, in lowercase with dashes, so "Madam C. J. Walker" becomes `madam-c-j-walker-1.jpg`. `.jpg`, `.jpeg`, `.png`, and `.webp` all work, and missing photos are skipped. Keep photos under about 300 KB (900 px on the long side is plenty). Fill in `credit` when a photo's license asks for credit.
-- **Questions:** read the rules in `DESIGN.md` first, then run its balance check. Every type must keep the same total of points.
+- **Questions:** read the rules in `DESIGN.md` first. Then run `node tools/check_questions.js` and `node tools/simulate.js`. Every type must keep the same total of points.
 
 After you change a type's name, emoji, or tagline, or the site's address, rebuild the link previews:
 
@@ -86,6 +89,8 @@ The quiz design draws on four lines of research. `DESIGN.md` has the details and
 4. **Forced choice.** Every question offers four answers that are all equally attractive. People can't spot the "best" answer, which reduces faking. Sources: [Cao & Drasgow (2019)](https://experts.illinois.edu/en/publications/does-forcing-reduce-faking-a-meta-analytic-review-of-forced-choic/), [Wetzel, Frick & Brown, *Does multidimensional forced-choice prevent faking?*](https://kar.kent.ac.uk/id/document/3219920).
 
 **Why four types.** The four types follow the common startup-team model of designer, builder, and seller ("hipster, hacker, hustler"). Brain adds customer research, the step Leangap is built around. A study of 26,781 startups found that founders with larger, more personality-diverse teams had better outcomes. Source: [McCarthy et al. (2023), *The Science of Startups*](https://arxiv.org/abs/2302.07968). The type proposal in the project docs compares other frameworks, such as Belbin and Built for Growth.
+
+**Consistency.** In the retake simulation, about 71% of students get the same result twice, and 93% of students with a clear type do. The old 16-question version scored 65%, even while reusing 9 of its 12 questions. Students who sit between two types sometimes get either one, which is honest: they really are a mix. For comparison, retest studies of the MBTI find that about half of people keep the same type ([EBSCO](https://www.ebsco.com/research-starters/health-and-medicine/myers-briggs-type-indicator-mbti)).
 
 **Why one result and no percentages.** A split score ("40% Builder, 35% Brain") makes students doubt their answer. The other three types appear only as the co-founders they need.
 

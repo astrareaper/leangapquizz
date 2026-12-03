@@ -5,10 +5,12 @@
   const $ = (id) => document.getElementById(id);
   const typeKeys = Object.keys(TYPES);
 
-  let quiz = [];       // questions drawn from the pool for this attempt
-  let order = [];      // shuffled answer order per question
-  let picks = [];      // chosen answer (with its scores) per question
+  let quiz = [];          // questions drawn from the pool for this attempt
+  let order = [];         // shuffled answer order per question
+  let picks = [];         // chosen answer (with its scores) per question
   let current = 0;
+  let deciderPicks = [];  // types picked in the quick "this or that" deciders
+  let usedDeciders = new Set();
   let tiebreakPick = null;
   let lastResult = null;
 
@@ -48,32 +50,53 @@
     setTimeout(enter, 180);
   }
 
+  // ---------- Fresh questions on every retake ----------
+  // The browser remembers which questions it has shown (ids only, nothing else).
+  // New questions come first; when none are left, the ones seen longest ago return.
+  // With 40 questions and 12 per quiz, three attempts in a row share no questions.
+  const SEEN_KEY = "leangap-quiz-seen-v1";
+
+  function loadSeen() {
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || []; } catch (e) { return []; }
+  }
+
+  function markSeen(items) {
+    const ids = items.map((q) => q.id);
+    const kept = loadSeen().filter((id) => !ids.includes(id)).concat(ids).slice(-300);
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(kept)); } catch (e) { /* private mode: fine */ }
+  }
+
+  function pickFresh(pool, n) {
+    const rank = new Map(loadSeen().map((id, i) => [id, i]));
+    const unseen = shuffle(pool.filter((q) => !rank.has(q.id)));
+    const seenOldestFirst = pool.filter((q) => rank.has(q.id)).sort((a, b) => rank.get(a.id) - rank.get(b.id));
+    return shuffle(unseen.concat(seenOldestFirst).slice(0, n));
+  }
+
+  // ---------- Quiz flow ----------
+
   function start() {
     const n = Math.min(QUESTIONS_PER_QUIZ, QUESTIONS.length);
-    quiz = shuffle(QUESTIONS).slice(0, n);
+    quiz = pickFresh(QUESTIONS, n);
+    markSeen(quiz);
     order = quiz.map((q) => shuffle(q.answers));
     picks = new Array(n).fill(null);
     current = 0;
+    deciderPicks = [];
+    usedDeciders = new Set();
     tiebreakPick = null;
     $("q-text").textContent = "";
     $("answers").innerHTML = "";
     show("screen-quiz");
-    swapQuestion(() => renderQuestion());
+    swapQuestion(renderQuestion);
   }
 
-  function renderQuestion(tieTypes) {
-    const isTie = Array.isArray(tieTypes);
-    const q = isTie ? TIEBREAKER : quiz[current];
-    const answers = isTie
-      ? shuffle(TIEBREAKER.answers.filter((a) => tieTypes.includes(a.type)))
-      : order[current];
-
-    const total = quiz.length;
-    $("progress-bar").style.width = (isTie ? 100 : (current / total) * 100) + "%";
-    $("q-count").textContent = isTie ? "Tiebreaker" : `Question ${current + 1} of ${total}`;
-    $("q-text").textContent = q.text;
-    $("btn-back").style.visibility = !isTie && current > 0 ? "visible" : "hidden";
-
+  // Draws one question. Every kind of question uses the same neutral buttons.
+  function draw({ label, text, answers, progress, canGoBack, picked, onPick }) {
+    $("progress-bar").style.width = Math.round(progress * 100) + "%";
+    $("q-count").textContent = label;
+    $("q-text").textContent = text;
+    $("btn-back").style.visibility = canGoBack ? "visible" : "hidden";
     const box = $("answers");
     box.innerHTML = "";
     answers.forEach((a) => {
@@ -81,38 +104,94 @@
       b.className = "answer";
       b.setAttribute("role", "listitem");
       b.textContent = a.text;
-      if (!isTie && picks[current] === a) b.classList.add("picked");
-      b.addEventListener("click", () => choose(a, b, isTie));
+      if (picked === a) b.classList.add("picked");
+      b.addEventListener("click", () => choose(a, b, onPick));
       box.appendChild(b);
     });
   }
 
-  function choose(answer, btn, isTie) {
+  function renderQuestion() {
+    const total = quiz.length;
+    draw({
+      label: `Question ${current + 1} of ${total}`,
+      text: quiz[current].text,
+      answers: order[current],
+      progress: current / total,
+      canGoBack: current > 0,
+      picked: picks[current],
+      onPick: (a) => {
+        picks[current] = a;
+        current++;
+        if (current < total) swapQuestion(renderQuestion);
+        else afterMain();
+      },
+    });
+  }
+
+  // After the main questions: if the top two types are close, ask quick
+  // "this or that" deciders between just those two, then a tiebreaker if needed.
+  function afterMain() {
+    const s = score();
+    const [first, second] = typeKeys.slice().sort((a, b) => s[b] - s[a]);
+    if (deciderPicks.length < MAX_DECIDERS && s[first] - s[second] <= DECIDER_MARGIN) {
+      const d = pickDecider(first, second);
+      if (d) return swapQuestion(() => renderDecider(d));
+    }
+    const tied = topTypes(s);
+    if (tied.length > 1) swapQuestion(() => renderTiebreaker(tied));
+    else finish();
+  }
+
+  function pickDecider(a, b) {
+    const fits = DECIDERS.filter((d) => {
+      const types = d.answers.map((x) => x.type);
+      return types.includes(a) && types.includes(b) && !usedDeciders.has(d.id);
+    });
+    if (!fits.length) return null;
+    const d = pickFresh(fits, 1)[0];
+    usedDeciders.add(d.id);
+    markSeen([d]);
+    return d;
+  }
+
+  function renderDecider(d) {
+    draw({
+      label: deciderPicks.length ? "One more quick one" : "Almost there: a quick one",
+      text: "Which sounds more like you?",
+      answers: shuffle(d.answers),
+      progress: 1,
+      canGoBack: false,
+      onPick: (a) => {
+        deciderPicks.push(a.type);
+        afterMain();
+      },
+    });
+  }
+
+  function renderTiebreaker(tied) {
+    draw({
+      label: "Last question",
+      text: TIEBREAKER.text,
+      answers: shuffle(TIEBREAKER.answers.filter((a) => tied.includes(a.type))),
+      progress: 1,
+      canGoBack: false,
+      onPick: (a) => {
+        tiebreakPick = a.type;
+        finish();
+      },
+    });
+  }
+
+  function choose(answer, btn, onPick) {
     btn.classList.add("picked");
     document.querySelectorAll(".answer").forEach((b) => (b.disabled = true));
-
-    setTimeout(() => {
-      if (isTie) {
-        tiebreakPick = answer.type;
-        finish();
-        return;
-      }
-      picks[current] = answer;
-      current++;
-      if (current < quiz.length) {
-        swapQuestion(() => renderQuestion());
-      } else {
-        const tied = topTypes(score());
-        if (tied.length > 1) swapQuestion(() => renderQuestion(tied));
-        else finish();
-      }
-    }, 200);
+    setTimeout(() => onPick(answer), 200);
   }
 
   function back() {
     if (current > 0) {
       current--;
-      swapQuestion(() => renderQuestion(), true);
+      swapQuestion(renderQuestion, true);
     }
   }
 
@@ -123,6 +202,7 @@
       if (!a) return;
       for (const k in a.scores) s[k] += a.scores[k];
     });
+    deciderPicks.forEach((t) => (s[t] += DECIDER_POINTS));
     return s;
   }
 

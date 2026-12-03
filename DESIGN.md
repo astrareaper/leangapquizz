@@ -43,29 +43,36 @@ Follow these rules when you write a new question:
 
 1. Write one answer for each of the four types.
 2. Make all four answers equally attractive. No answer can sound lazy, mean, or wrong.
-3. Do not use the words brand, build, research, money, sales, business, or customer. These words show the type too clearly.
+3. Do not use the words brand, build, research, money, sales, business, customer, or entrepreneur. These words show the type too clearly. Also keep hint words rare (look, design, why, people, fix, tools, plan, goals, numbers, price, deal, worth). `tools/check_questions.js` lists every answer that uses one.
 4. Use everyday situations, objects, animals, or images. Examples: a locked box, a sound, a gift, a part of a ship.
 5. Make each answer show the hidden trait from the table above.
 6. Give the main answer 2 points for its type.
-7. If an answer also shows a neighboring trait, give 1 extra point to that type. Use only neighbors on the Holland hexagon.
+7. If an answer also shows a neighboring trait, give 1 extra point to that type. Use only neighbors on the Holland hexagon: builder–brain, brain–brander, brain–bizdev, bizdev–builder. Brander–builder and brander–bizdev are not neighbors.
 8. Keep the total points equal for all four types. Run the check below after each change.
+9. Give every question an id (`q41`, `q42`, …) and never reuse an old id. The app remembers ids to avoid repeats.
+10. Keep answers close in length. A much longer answer draws the eye.
 
 ## Scoring
 
-1. The app picks 12 questions at random from the pool of 16.
-2. The app shuffles the order of the answers in each question.
+1. The app picks 12 questions from the pool of 40. It prefers questions this browser has not shown yet, so three attempts in a row share no questions. After that, the questions seen longest ago come back first.
+2. The app shuffles the order of the questions and of the answers in each question.
 3. Each answer adds its points to the types in its "scores" field.
-4. The type with the most points wins.
-5. If two or more types tie, the app asks one tiebreaker question with only the tied types.
+4. If the top two types are within 6 points, the app asks up to 4 quick "this or that" deciders between just those two types. Each pick adds 2 points. Students with a clear result skip them.
+5. If the top types are still exactly tied, the app asks one tiebreaker question with only the tied types.
 6. The result screen shows only the winning type. It never shows scores or percentages, because a split result ("40% Builder, 35% Brain") makes people doubt their answer.
 
-## Balance check
+The numbers (12 questions, 4 deciders, a margin of 6, 2 points) come from `tools/simulate.js`. It models students retaking the quiz and reports how often they get the same result.
 
-Run this command in the project folder. You need Node.js. Each type must show the same total.
+## Checks
+
+Run both after any content change. You need Node.js.
 
 ```
-node -e 'const fs=require("fs");eval(fs.readFileSync("questions.js","utf8").replace(/const /g,"var "));const t={};QUESTIONS.forEach(q=>q.answers.forEach(a=>{for(const k in a.scores)t[k]=(t[k]||0)+a.scores[k]}));console.log(t)'
+node tools/check_questions.js   # rules, balance, hint words, deciders per pair
+node tools/simulate.js          # same result on retake, accuracy, quiz length
 ```
+
+`check_questions.js` fails on broken rules and lists hint-word warnings. Keep warnings to a handful per type.
 
 ## Fairness rules for the screens
 
