@@ -4,31 +4,53 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>What Kind of Entrepreneur Are You? | Leangap</title>
-  <meta name="description" content="Answer 12 quick questions to find your entrepreneur type: Brander, Brain, Builder, or Business Developer." />
+  <meta name="description" content="Answer 12 quick questions to find the role you play best on a startup team." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="What kind of entrepreneur are you?" />
-  <meta property="og:description" content="Brander, Brain, Builder, or Business Developer? Take the 12-question quiz and find out which famous entrepreneur you are like." />
+  <meta property="og:description" content="12 questions, no right answers. Find the role you play best on a startup team, and which famous entrepreneur thinks like you." />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <header class="topbar">
+    <a class="logo" href="https://www.leangap.org" target="_blank" rel="noopener" aria-label="Leangap home">
+      <svg viewBox="0 0 999.02 259.35" aria-hidden="true"><path fill="currentColor" d="M311.74,62.16V77c-7.38-11.25-24.35-17.43-36.8-17.89-37.36-1.2-70.84,29-70.84,72.4,0,43.16,32.19,73.32,70.93,72.22,11.9-.37,29.05-6.37,36.61-17.9v14.94h40V62.16Zm-35.6,104.22a35.69,35.69,0,1,1,35.69-35.69A35.66,35.66,0,0,1,276.14,166.38ZM0,200.88H40.3V0H.18Zm192.85-68.44c.09-43-28.59-73.32-70.09-73.32-40.68,0-71.2,30.9-71.2,72.31,0,42.61,30.06,72.31,72.86,72.31,30.06,0,52.29-13.93,63.73-36.44l-34.22-13.65c-6.36,10.33-14.48,16.7-29.51,16.7-17,0-31.73-11.71-33.11-27.86h101A70.9,70.9,0,0,0,192.85,132.44ZM91.68,116.21c1.66-13.1,14.75-25.36,30.89-25.36,16.42,0,29,10.6,30.62,25.27C153.1,116.21,91.68,116.21,91.68,116.21ZM448.61,59.12c-18.27,0-30.81,5.72-40.77,17.89V62.16H367.07V200.78h40.77V123.5c0-18.17,10.33-28.5,26-28.5,15.95,0,24.9,10.33,24.9,28.5v77.28h40.77V115.56C499.52,80.7,480.15,59.12,448.61,59.12Zm203.36,0H581.42c-38.92,0-70.56,32.46-70.56,72.31s31.54,72.31,70.56,72.31S652,171.36,652,131.43a73.28,73.28,0,0,0-9.68-36.62H652ZM581.32,166.38c-19.36,0-35.14-15.95-35.14-35.69S562,95,581.32,95s35.14,16,35.14,35.69S600.69,166.38,581.32,166.38Zm-70.55,52.67,141.11.18v40.12l-141.11-.18Zm260-156.89V77c-7.37-11.25-24.34-17.43-36.8-17.89-37.35-1.2-70.83,29-70.83,72.4,0,43.16,32.19,73.32,70.93,72.22,11.89-.37,29.05-6.37,36.61-17.9v14.94h40V62.16ZM735.07,166.38a35.69,35.69,0,1,1,35.69-35.69A35.72,35.72,0,0,1,735.07,166.38Zm91-104.22V259.35h40V185.84c7.56,11.53,24.72,17.53,36.61,17.9,38.74,1.1,70.93-29.06,70.93-72.22,0-43.44-33.48-73.6-70.83-72.4-12.45.46-29.42,6.64-36.8,17.89V62.16ZM866,130.69a35.69,35.69,0,1,1,35.69,35.69A35.65,35.65,0,0,1,866,130.69Z"/></svg>
+    </a>
+    <a class="btn-small" href="https://www.leangap.org" target="_blank" rel="noopener">Apply to Leangap <span class="arrow" aria-hidden="true">↗</span></a>
+  </header>
+
   <main class="wrap">
 
     <!-- START SCREEN -->
     <section id="screen-start" class="screen active">
-      <div class="hat" aria-hidden="true">🎩</div>
-      <h1>What kind of entrepreneur are you?</h1>
+      <p class="eyebrow">Leangap entrepreneur quiz</p>
+      <h1>What kind of <span class="red">entrepreneur</span> are you?</h1>
       <p class="lead">
-        Every great startup team needs four kinds of people.
-        Answer 12 quick questions and the hat will tell you which one you are.
+        Every startup team needs different kinds of people.
+        Answer 12 quick questions to find the role you play best.
       </p>
-      <div class="type-grid">
-        <div class="type-chip" style="--c:#a855f7">Brander</div>
-        <div class="type-chip" style="--c:#22c55e">Brain</div>
-        <div class="type-chip" style="--c:#3b82f6">Builder</div>
-        <div class="type-chip" style="--c:#f59e0b">Business Developer</div>
-      </div>
-      <button id="btn-start" class="btn primary">Put on the hat</button>
-      <p class="hint">Do not overthink it. Pick what feels right, even if it seems random.</p>
+      <button id="btn-start" class="btn primary">Start the quiz <span class="arrow" aria-hidden="true">→</span></button>
+
+      <ul class="promises" aria-label="How the quiz works">
+        <li>
+          <span class="promise-icon" aria-hidden="true">≠</span>
+          <strong>No right answers</strong>
+          Every type is needed to build a company. None is better than another.
+        </li>
+        <li>
+          <span class="promise-icon" aria-hidden="true">?</span>
+          <strong>No hints</strong>
+          The questions never say which type an answer points to, so just pick what feels like you.
+        </li>
+        <li>
+          <span class="promise-icon" aria-hidden="true">⇅</span>
+          <strong>Shuffled every time</strong>
+          Questions and answers come in a random order, so their position doesn't steer you.
+        </li>
+      </ul>
     </section>
 
     <!-- QUESTION SCREEN -->
@@ -42,45 +64,68 @@
 
     <!-- THINKING SCREEN -->
     <section id="screen-thinking" class="screen">
-      <div class="hat wobble" aria-hidden="true">🎩</div>
+      <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
       <p id="thinking-line" class="thinking" aria-live="polite"></p>
     </section>
 
-    <!-- RESULT SCREEN -->
+    <!-- RESULT SCREEN
+         Order: hype (type + famous match), then what you're good at,
+         then the friends you need (share). -->
     <section id="screen-result" class="screen">
-      <p class="you-are">You are a...</p>
-      <div id="result-card" class="result-card">
-        <div id="result-emoji" class="result-emoji"></div>
-        <h2 id="result-name"></h2>
-        <p id="result-desc"></p>
-        <p class="noticed-label">What the hat noticed</p>
-        <p id="result-trait" class="noticed"></p>
-        <ul id="result-strengths" class="strengths"></ul>
-      </div>
+      <p class="eyebrow">You are a</p>
+      <div id="result-emoji" class="result-emoji" aria-hidden="true"></div>
+      <h1 id="result-name" class="result-name"></h1>
+      <p id="result-tagline" class="result-tagline"></p>
 
-      <div id="match" class="match">
-        <p class="noticed-label">Your famous match</p>
-        <p class="match-line">You think like <strong id="match-name"></strong>, who <span id="match-why"></span></p>
-        <p class="also-label">Also in your club</p>
+      <div id="match" class="match-hero">
+        <div id="match-photos" class="collage"></div>
+        <p id="match-credit" class="credit"></p>
+        <p class="match-kicker">You think like</p>
+        <p id="match-name" class="match-name"></p>
+        <p class="match-why"><span id="match-name-2"></span> <span id="match-why"></span></p>
+        <p class="label small">Also in your club</p>
         <ul id="match-others" class="also"></ul>
       </div>
 
-      <h3>Your full mix</h3>
-      <div id="breakdown" class="breakdown"></div>
+      <p id="result-desc" class="result-desc"></p>
+
+      <h3>Skills you might not know you have</h3>
+      <ul id="result-skills" class="skills"></ul>
+
+      <div class="two-col">
+        <div class="panel">
+          <p class="label">Your role at Leangap</p>
+          <p id="result-team"></p>
+        </div>
+        <div class="panel">
+          <p class="label">Watch out for</p>
+          <p id="result-watch"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="label">What your answers say about you</p>
+        <p id="result-trait" class="noticed"></p>
+      </div>
+
+      <div class="cofounders">
+        <h3>Now find your co-founders</h3>
+        <p class="muted">A startup needs all four. Send the quiz to your friends and find out who fills the gaps:</p>
+        <ul id="team-others" class="team-others"></ul>
+
+        <div class="share">
+          <a id="share-whatsapp" class="share-btn whatsapp" target="_blank" rel="noopener"><span class="share-icon" aria-hidden="true"></span>WhatsApp</a>
+          <a id="share-facebook" class="share-btn facebook" target="_blank" rel="noopener"><span class="share-icon" aria-hidden="true"></span>Facebook</a>
+          <button id="share-instagram" class="share-btn instagram" type="button"><span class="share-icon" aria-hidden="true"></span>Instagram</button>
+          <button id="btn-copy" class="share-btn copy" type="button"><span class="share-icon" aria-hidden="true"></span>Copy</button>
+        </div>
+        <p id="copy-msg" class="hint" aria-live="polite"></p>
+      </div>
 
       <p class="next-step">
         Use this as a guide when you choose your entrepreneur type in the Leangap application.
         You can still choose a different type if it fits you better.
       </p>
-
-      <p class="share-label">Share your result</p>
-      <div class="share">
-        <a id="share-whatsapp" class="share-btn whatsapp" target="_blank" rel="noopener">WhatsApp</a>
-        <a id="share-facebook" class="share-btn facebook" target="_blank" rel="noopener">Facebook</a>
-        <button id="share-instagram" class="share-btn instagram" type="button">Instagram</button>
-        <button id="btn-copy" class="share-btn copy" type="button">Copy</button>
-      </div>
-      <p id="copy-msg" class="hint" aria-live="polite"></p>
 
       <div class="actions">
         <button id="btn-retake" class="btn ghost">Retake the quiz</button>
@@ -89,7 +134,7 @@
 
   </main>
 
-  <footer>Made for Leangap applicants</footer>
+  <footer>Made for Leangap applicants · <a href="https://www.leangap.org" target="_blank" rel="noopener">leangap.org</a></footer>
 
   <script src="questions.js"></script>
   <script src="app.js"></script>

@@ -9,73 +9,124 @@
 const QUESTIONS_PER_QUIZ = 12;
 
 // The four entrepreneur types.
+// The four types are the same as in the Leangap application. The text here is a
+// longer, more personal version that keeps the same meaning. Results are written to
+// hype people up, teach them something about their skills, and make them want to share.
+// "tagline", "description", "skills", "onTeam", and "watchOut" are shown on the result screen.
+// "teamLine" finishes the sentence "A ... who ..." in the team section.
 // "trait" is the hidden trait the quiz measures for this type.
 // The result screen shows it as "What the hat noticed".
 // "famous" lists well-known entrepreneurs who fit this type.
 // The result screen picks one as the main match and lists the rest.
+// Photos: put them in the images folder, named after the entrepreneur:
+//   images/coco-chanel-1.jpg  (portrait)
+//   images/coco-chanel-2.jpg  (something they made)
+//   images/coco-chanel-3.jpg  (something else they made)
+// .jpg, .jpeg, .png, and .webp all work. Missing photos are skipped.
+// "credit" is shown under the photos. Fill it in if the photo license asks for it.
 const TYPES = {
   brander: {
     name: "Brander",
     color: "#a855f7",
     emoji: "🎨",
+    tagline: "You make people fall in love with an idea.",
     description:
-      "You're all about shaping the product or service vibe with killer branding, graphics, and ads. Your creative flair sets trends and makes the product look and feel just right.",
+      "You set the vibe. Branding, graphics, ads, the whole look and feel of the product: that's your territory. You spot trends before they're trends, and you know exactly what makes people stop scrolling. A great product that nobody notices goes nowhere. You're the reason people notice.",
+    onTeam:
+      "At Leangap, you'd own the brand, the landing page, and the social posts. When your team launches to real customers, your work is the first thing they see.",
+    watchOut:
+      "You can polish how something looks before anyone has said they want it. Ship a rough version, test it with real people, then make it beautiful.",
+    teamLine: "makes people notice the product and care about it",
     trait:
       "You notice how things look, sound, and feel, and you care how other people experience them. You like to express ideas, not only have them.",
-    strengths: ["Visual storytelling", "Trend spotting", "Ads and social content"],
+    skills: [
+      { name: "Taste", why: "You can tell what feels right and what feels off, and say why. Companies hire creative directors for exactly this." },
+      { name: "Storytelling", why: "You turn a product into a story people want to repeat. That is what great marketing really is." },
+      { name: "Reading a crowd", why: "You sense what people will like before it's popular. Brands pay for trend spotting." },
+    ],
     famous: [
-      { name: "Coco Chanel", why: "turned her own sense of style into one of the most recognized brands in the world." },
-      { name: "Steve Jobs", why: "obsessed over how products looked and felt, down to the box they came in." },
-      { name: "Walt Disney", why: "built a company around characters and stories that people fall in love with." },
-      { name: "Virgil Abloh", why: "mixed streetwear, art, and luxury fashion into a style that a whole generation copied." },
+      { name: "Coco Chanel", why: "turned her own sense of style into one of the most recognized brands in the world.", credit: "" },
+      { name: "Steve Jobs", why: "obsessed over how products looked and felt, down to the box they came in.", credit: "" },
+      { name: "Walt Disney", why: "built a company around characters and stories that people fall in love with.", credit: "" },
+      { name: "Virgil Abloh", why: "mixed streetwear, art, and luxury fashion into a style that a whole generation copied.", credit: "" },
     ],
   },
   brain: {
     name: "Brain",
     color: "#22c55e",
     emoji: "🔍",
+    tagline: "You see what everyone else misses.",
     description:
-      "You're the detective of the crew, chatting everyday with people and potential customers, spotting trends, and figuring out what's going on. You enjoy joining social groups and clubs to learn what users truly need.",
+      "You're the detective of the crew. You chat with people every day, spot trends, and figure out what's really going on. You join groups and clubs just to understand people better. Most startups fail because they build something nobody wants. You're the one who finds out what people truly need before anyone builds anything.",
+    onTeam:
+      "At Leangap, you'd run the customer interviews and surveys, and tell your team what to build next and what to drop.",
+    watchOut:
+      "You can keep researching when it's time to decide. Set a date, make the call with what you know, and keep learning as you go.",
+    teamLine: "finds out what customers really need",
     trait:
       "You are curious about people and why they do what they do. You ask questions first and look for the real problem behind the obvious one.",
-    strengths: ["Customer interviews", "Research", "Finding real problems"],
+    skills: [
+      { name: "Customer discovery", why: "Asking the right questions and hearing the real problem behind the answer. Founders spend years learning this." },
+      { name: "Empathy as data", why: "You notice how people feel and why they act. That is the heart of user research." },
+      { name: "Pattern spotting", why: "A few conversations in, you see the trend. Analysts get paid to do that." },
+    ],
     famous: [
-      { name: "Sara Blakely", why: "started Spanx by noticing a problem in her own closet that nobody had solved." },
-      { name: "Brian Chesky", why: "lived in Airbnb hosts' homes to learn what they really needed." },
-      { name: "Howard Schultz", why: "watched how people used the espresso bars of Milan, then brought that experience to Starbucks." },
-      { name: "Madam C. J. Walker", why: "listened to the women around her and built hair-care products for needs others ignored." },
+      { name: "Sara Blakely", why: "started Spanx by noticing a problem in her own closet that nobody had solved.", credit: "" },
+      { name: "Brian Chesky", why: "lived in Airbnb hosts' homes to learn what they really needed.", credit: "" },
+      { name: "Howard Schultz", why: "watched how people used the espresso bars of Milan, then brought that experience to Starbucks.", credit: "" },
+      { name: "Madam C. J. Walker", why: "listened to the women around her and built hair-care products for needs others ignored.", credit: "" },
     ],
   },
   builder: {
     name: "Builder",
     color: "#3b82f6",
     emoji: "🛠️",
+    tagline: "You turn ideas into real things.",
     description:
-      "You're the tech wizard who brings product ideas to life. Whether it's crafting a physical prototype or coding up an app or website, you're the one making sure the idea becomes reality.",
+      "You're the tech wizard who brings ideas to life. A prototype made of cardboard, an app, a website: you make the idea exist. You want to know how things work, and nothing beats the moment something you built finally works. Without you, a startup is just a pitch.",
+    onTeam:
+      "At Leangap, you'd build the first prototype and then the product customers pay for, and fix it fast every time they find a problem.",
+    watchOut:
+      "You may want to keep improving the product instead of showing it. An unfinished version in a customer's hands teaches more than a perfect one on your laptop.",
+    teamLine: "turns the idea into a working product",
     trait:
       "You think with your hands. You want to know how things work, and you feel best when something you made actually works.",
-    strengths: ["Prototyping", "Coding and making", "Solving technical problems"],
+    skills: [
+      { name: "Prototyping", why: "Making a fast, rough version to test an idea. Almost every great product started this way." },
+      { name: "Debugging", why: "When something breaks, you dig in instead of giving up. Engineers do this all day." },
+      { name: "Learning by doing", why: "You pick up new tools by trying them. That skill outlasts any single tool." },
+    ],
     famous: [
-      { name: "Steve Wozniak", why: "designed and built the first Apple computer himself." },
-      { name: "James Dyson", why: "made thousands of prototypes before his bagless vacuum finally worked." },
-      { name: "Thomas Edison", why: "ran a lab that turned ideas into working inventions, again and again." },
-      { name: "Henry Ford", why: "rebuilt how cars were made so that ordinary families could afford one." },
+      { name: "Steve Wozniak", why: "designed and built the first Apple computer himself.", credit: "" },
+      { name: "James Dyson", why: "made thousands of prototypes before his bagless vacuum finally worked.", credit: "" },
+      { name: "Thomas Edison", why: "ran a lab that turned ideas into working inventions, again and again.", credit: "" },
+      { name: "Henry Ford", why: "rebuilt how cars were made so that ordinary families could afford one.", credit: "" },
     ],
   },
   bizdev: {
     name: "Business Developer",
     color: "#f59e0b",
     emoji: "📈",
+    tagline: "You turn a good idea into a real business.",
     description:
-      "You're the project coordinator who guards the company's numbers using your skills in data, math, and logic to keep an eye on the finances and drive sales to boost the bottom line.",
+      "You're the project coordinator who keeps everything on track. You use data, math, and logic to watch the money, set goals, and drive sales. While others dream, you ask the questions that matter: what does it cost, what do we charge, how do we get there? That's how a project becomes a company.",
+    onTeam:
+      "At Leangap, you'd own pricing, sales, and the numbers, and keep your team on track to make real sales by Demo Day.",
+    watchOut:
+      "You can push for results before the product is ready, or judge ideas only by their numbers. Some of the best ideas look small at first.",
+    teamLine: "turns the product into a business that sells",
     trait:
       "You look ahead. You like goals, plans, and progress you can measure, and you naturally think about what something is worth.",
-    strengths: ["Finance and data", "Sales", "Planning and coordination"],
+    skills: [
+      { name: "Thinking in numbers", why: "You can estimate what something is worth and check it. That is where finance starts." },
+      { name: "Persuasion", why: "You can explain why something is a good deal. That is sales, and every founder needs it." },
+      { name: "Planning", why: "You break a big goal into steps and deadlines. Whole careers are built on this." },
+    ],
     famous: [
-      { name: "Warren Buffett", why: "reads the numbers better than almost anyone and knows what a business is really worth." },
-      { name: "Carlos Slim", why: "spotted undervalued companies and grew them into one of the largest business groups in Latin America." },
-      { name: "Ray Kroc", why: "saw how a small burger stand could become a system, and scaled McDonald's worldwide." },
-      { name: "Mary Kay Ash", why: "built a sales network of thousands of women with clear goals and rewards." },
+      { name: "Warren Buffett", why: "reads the numbers better than almost anyone and knows what a business is really worth.", credit: "" },
+      { name: "Carlos Slim", why: "spotted undervalued companies and grew them into one of the largest business groups in Latin America.", credit: "" },
+      { name: "Ray Kroc", why: "saw how a small burger stand could become a system, and scaled McDonald's worldwide.", credit: "" },
+      { name: "Mary Kay Ash", why: "built a sales network of thousands of women with clear goals and rewards.", credit: "" },
     ],
   },
 };
