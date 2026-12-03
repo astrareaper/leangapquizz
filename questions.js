@@ -8,6 +8,15 @@
 // from QUESTIONS, so two people (or two attempts) see different sets.
 const QUESTIONS_PER_QUIZ = 12;
 
+// If the top two types are within DECIDER_MARGIN points after the main questions,
+// the quiz asks up to MAX_DECIDERS quick "this or that" questions between those two.
+// Each pick is worth DECIDER_POINTS. In tools/simulate.js this setting gives the
+// same result on a retake about 71% of the time (93% for students with a clear
+// type), with about 14 questions on average. The old 16-question version: 65%.
+const MAX_DECIDERS = 4;
+const DECIDER_MARGIN = 6;
+const DECIDER_POINTS = 2;
+
 // The four entrepreneur types.
 // The four types are the same as in the Leangap application. The text here is a
 // longer, more personal version that keeps the same meaning. Results are written to
@@ -16,8 +25,10 @@ const QUESTIONS_PER_QUIZ = 12;
 // "teamLine" finishes the sentence "A ... who ..." in the team section.
 // "trait" is the hidden trait the quiz measures for this type.
 // The result screen shows it as "What the hat noticed".
-// "famous" lists well-known entrepreneurs who fit this type.
-// The result screen picks one as the main match and lists the rest.
+// "famous" lists well-known entrepreneurs who fit this type. Each gets a slide in
+// the result's carousel, with photos; the first slide shown is picked at random.
+// "club" is a longer list of names only. The result shows 8 of them at random,
+// drifting sideways under "Also in your club".
 // Photos: put them in the images folder, named after the entrepreneur:
 //   images/coco-chanel-1.jpg  (portrait)
 //   images/coco-chanel-2.jpg  (something they made)
@@ -50,6 +61,7 @@ const TYPES = {
       { name: "Walt Disney", why: "built a company around characters and stories that people fall in love with.", credit: "" },
       { name: "Virgil Abloh", why: "mixed streetwear, art, and luxury fashion into a style that a whole generation copied.", credit: "" },
     ],
+    club: ["Ralph Lauren", "Estée Lauder", "Rihanna", "Giorgio Armani", "Yves Saint Laurent", "Oprah Winfrey", "Richard Branson", "Tory Burch", "Diane von Furstenberg", "Kevin Systrom", "Emily Weiss", "Jony Ive"],
   },
   brain: {
     name: "Brain",
@@ -76,6 +88,7 @@ const TYPES = {
       { name: "Howard Schultz", why: "watched how people used the espresso bars of Milan, then brought that experience to Starbucks.", credit: "" },
       { name: "Madam C. J. Walker", why: "listened to the women around her and built hair-care products for needs others ignored.", credit: "" },
     ],
+    club: ["Jeff Bezos", "Melanie Perkins", "Reed Hastings", "Whitney Wolfe Herd", "Anita Roddick", "Tony Hsieh", "Jessica Alba", "Daniel Ek", "Ingvar Kamprad", "Arianna Huffington", "Evan Spiegel", "Stewart Butterfield"],
   },
   builder: {
     name: "Builder",
@@ -102,6 +115,7 @@ const TYPES = {
       { name: "Thomas Edison", why: "ran a lab that turned ideas into working inventions, again and again.", credit: "" },
       { name: "Henry Ford", why: "rebuilt how cars were made so that ordinary families could afford one.", credit: "" },
     ],
+    club: ["Bill Gates", "Mark Zuckerberg", "Larry Page", "Sergey Brin", "Yvon Chouinard", "Soichiro Honda", "Nikola Tesla", "The Wright brothers", "Palmer Luckey", "Garrett Morgan", "Margaret Knight", "Akio Morita"],
   },
   bizdev: {
     name: "Business Developer",
@@ -128,87 +142,100 @@ const TYPES = {
       { name: "Ray Kroc", why: "saw how a small burger stand could become a system, and scaled McDonald's worldwide.", credit: "" },
       { name: "Mary Kay Ash", why: "built a sales network of thousands of women with clear goals and rewards.", credit: "" },
     ],
+    club: ["Sam Walton", "Jack Ma", "Andrew Carnegie", "John D. Rockefeller", "Michael Bloomberg", "Mark Cuban", "Lorenzo Zambrano", "Daymond John", "Masayoshi Son", "J. P. Morgan", "Robert F. Smith", "Ricardo Salinas Pliego"],
   },
 };
 
 // QUESTION POOL
+// Each quiz shows QUESTIONS_PER_QUIZ of these. The app prefers questions this
+// browser has not seen yet, so retakes get fresh ones (see pickQuestions in app.js).
 // Each answer has "scores": points it gives to one or more types.
-// 2 = main signal. 1 = secondary signal (a neighboring trait).
-// The person never sees the scores.
+// 2 = main signal. 1 = secondary signal, only for neighbors on Holland's
+// hexagon: builder-brain, brain-brander, brain-bizdev, bizdev-builder.
+// The person never sees the scores. Run tools/check_questions.js after any change.
 const QUESTIONS = [
   {
+    id: "q01",
     text: "You find an old locked box in a relative's attic. What do you do first?",
     answers: [
       { text: "Study the lock until you understand how it opens.", scores: { builder: 2, brain: 1 } },
       { text: "Ask the family who it belonged to and what their story was.", scores: { brain: 2 } },
       { text: "Imagine what could be inside. It already feels like the start of a movie.", scores: { brander: 2 } },
-      { text: "Wonder what it is worth and who would want it.", scores: { bizdev: 2 } },
+      { text: "Picture who would trade you something great for it.", scores: { bizdev: 2 } },
     ],
   },
   {
+    id: "q02",
     text: "Pick a place to spend a quiet hour.",
     answers: [
       { text: "A workshop full of half-finished projects.", scores: { builder: 2 } },
-      { text: "A busy café where you can watch people.", scores: { brain: 2, brander: 1 } },
+      { text: "A busy café full of overheard conversations.", scores: { brain: 2, brander: 1 } },
       { text: "A gallery or a small record store.", scores: { brander: 2 } },
       { text: "A rooftop where you can see the whole city at once.", scores: { bizdev: 2 } },
     ],
   },
   {
+    id: "q03",
     text: "Which sound do you like most?",
     answers: [
       { text: "The click of two parts fitting perfectly.", scores: { builder: 2 } },
       { text: "A crowd going quiet just before something starts.", scores: { brander: 2 } },
       { text: "A friend saying, \"Wait, tell me more.\"", scores: { brain: 2 } },
-      { text: "The ding of a finished task, right on time.", scores: { bizdev: 2, builder: 1 } },
+      { text: "The final whistle when your team is ahead.", scores: { bizdev: 2 } },
     ],
   },
   {
+    id: "q04",
     text: "Someone gives you a blank notebook. One year later, what is in it?",
     answers: [
-      { text: "Sketches, color ideas, and possible names for things.", scores: { brander: 2 } },
-      { text: "Things people said that you did not want to forget.", scores: { brain: 2 } },
+      { text: "Sketches, song lyrics, and possible names for things.", scores: { brander: 2 } },
+      { text: "Quotes from friends you did not want to forget.", scores: { brain: 2 } },
       { text: "Diagrams, measurements, and crossed-out drawings.", scores: { builder: 2 } },
-      { text: "Goals, lists, and lots of checkmarks.", scores: { bizdev: 2 } },
+      { text: "Rankings of everything, from pizza places to bus routes.", scores: { bizdev: 2 } },
     ],
   },
   {
+    id: "q05",
     text: "Choose a superpower.",
     answers: [
-      { text: "Make any object you can imagine appear.", scores: { builder: 2, brander: 1 } },
+      { text: "Make any object you can imagine appear.", scores: { builder: 2 } },
       { text: "Know what anyone is really thinking.", scores: { brain: 2 } },
       { text: "Make anyone remember you forever.", scores: { brander: 2 } },
-      { text: "See exactly five years into the future.", scores: { bizdev: 2 } },
+      { text: "See exactly five years ahead.", scores: { bizdev: 2 } },
     ],
   },
   {
+    id: "q06",
     text: "A friend is upset. What do you naturally do?",
     answers: [
       { text: "Ask questions until you understand what is really wrong.", scores: { brain: 2 } },
-      { text: "Fix the thing that is causing the problem.", scores: { builder: 2 } },
+      { text: "Deal with the thing that is causing the problem.", scores: { builder: 2, bizdev: 1 } },
       { text: "Change the mood. Music, a joke, a walk.", scores: { brander: 2, brain: 1 } },
       { text: "Help them decide what to do next.", scores: { bizdev: 2 } },
     ],
   },
   {
+    id: "q07",
     text: "Which kind of game pulls you in the most?",
     answers: [
-      { text: "A sandbox where you can build anything.", scores: { builder: 2 } },
-      { text: "A strategy game where you manage resources.", scores: { bizdev: 2 } },
+      { text: "A sandbox with blocks, circuits, and machines.", scores: { builder: 2 } },
+      { text: "A strategy game where you grow an empire.", scores: { bizdev: 2 } },
       { text: "A party game about guessing what others think.", scores: { brain: 2 } },
-      { text: "A game where you design your own character and world.", scores: { brander: 2, builder: 1 } },
+      { text: "A game where you dress up a character and their world.", scores: { brander: 2 } },
     ],
   },
   {
+    id: "q08",
     text: "Pick the animal you feel closest to.",
     answers: [
-      { text: "A beaver. Always building something.", scores: { builder: 2 } },
+      { text: "A beaver. Always at work on its dam.", scores: { builder: 2 } },
       { text: "A dolphin. Curious, and always in a group.", scores: { brain: 2 } },
       { text: "An octopus. Changes its color to fit any scene.", scores: { brander: 2 } },
-      { text: "A wolf. Plans the hunt with the pack.", scores: { bizdev: 2 } },
+      { text: "A wolf. Leads the pack to the best ground.", scores: { bizdev: 2 } },
     ],
   },
   {
+    id: "q09",
     text: "Pick a word.",
     answers: [
       { text: "\"Why?\"", scores: { brain: 2 } },
@@ -218,68 +245,346 @@ const QUESTIONS = [
     ],
   },
   {
+    id: "q10",
     text: "You arrive alone in a new city for one day. What is the first thing you do?",
     answers: [
       { text: "Ask a local where they actually go.", scores: { brain: 2 } },
       { text: "Take photos of the streets, signs, and colors.", scores: { brander: 2 } },
       { text: "Figure out how the metro system works.", scores: { builder: 2, bizdev: 1 } },
-      { text: "Make a plan to see as much as possible.", scores: { bizdev: 2 } },
+      { text: "Squeeze ten sights into one day, and pull it off.", scores: { bizdev: 2 } },
     ],
   },
   {
+    id: "q11",
     text: "Which mistake bothers you the most?",
     answers: [
       { text: "Something that looks ugly or confusing.", scores: { brander: 2 } },
       { text: "Something that breaks after a week.", scores: { builder: 2 } },
       { text: "Something nobody actually wanted.", scores: { brain: 2, bizdev: 1 } },
-      { text: "Something that wasted a lot of time.", scores: { bizdev: 2 } },
+      { text: "Something that lost to a rival that was worse.", scores: { bizdev: 2 } },
     ],
   },
   {
+    id: "q12",
     text: "In a group photo with your friends, which one are you?",
     answers: [
       { text: "The one who picked the spot and the angle.", scores: { brander: 2 } },
       { text: "The one in the middle, talking to everyone.", scores: { brain: 2, brander: 1 } },
       { text: "The one who rigged the phone to take it.", scores: { builder: 2 } },
-      { text: "The one who got everyone there on time.", scores: { bizdev: 2 } },
+      { text: "The one who got all twelve people there.", scores: { bizdev: 2 } },
     ],
   },
   {
+    id: "q13",
     text: "Pick a gift.",
     answers: [
-      { text: "A kit of parts to make something from scratch.", scores: { builder: 2 } },
+      { text: "A kit of parts to put together from scratch.", scores: { builder: 2 } },
       { text: "Tickets to a festival.", scores: { brander: 2 } },
       { text: "Dinner with a fascinating stranger.", scores: { brain: 2 } },
-      { text: "A class in a skill that will pay off later.", scores: { bizdev: 2, builder: 1 } },
+      { text: "A course that could open a door next year.", scores: { bizdev: 2, builder: 1 } },
     ],
   },
   {
+    id: "q14",
     text: "Which moment feels the most satisfying?",
     answers: [
-      { text: "Checking off the last item on a long list.", scores: { bizdev: 2 } },
+      { text: "Getting a yes after everyone said no at first.", scores: { bizdev: 2 } },
       { text: "Seeing someone use a thing you made.", scores: { builder: 2 } },
       { text: "Hearing someone repeat a phrase you invented.", scores: { brander: 2 } },
       { text: "Guessing what someone will say before they say it.", scores: { brain: 2 } },
     ],
   },
   {
+    id: "q15",
     text: "Two friends disagree. What should end the argument?",
     answers: [
       { text: "A test. Try it and see who is right.", scores: { builder: 2, brain: 1 } },
       { text: "Both of them feeling truly heard.", scores: { brain: 2 } },
-      { text: "Whoever tells the better story.", scores: { brander: 2, bizdev: 1 } },
-      { text: "The facts and the numbers.", scores: { bizdev: 2 } },
+      { text: "A moment that makes them both laugh.", scores: { brander: 2 } },
+      { text: "Whatever gets the best result for both.", scores: { bizdev: 2 } },
     ],
   },
   {
+    id: "q16",
     text: "If you were part of a ship, which part would you be?",
     answers: [
-      { text: "The engine.", scores: { builder: 2 } },
+      { text: "The engine room.", scores: { builder: 2 } },
       { text: "The flag and the sails.", scores: { brander: 2 } },
       { text: "The lookout at the top of the mast.", scores: { brain: 2 } },
-      { text: "The map and the compass.", scores: { bizdev: 2 } },
+      { text: "The captain's wheel.", scores: { bizdev: 2 } },
     ],
   },
+  {
+    id: "q17",
+    text: "Your school is holding a fair. Where do you end up?",
+    answers: [
+      { text: "Painting the banner everyone sees from the street.", scores: { brander: 2 } },
+      { text: "Asking classmates which stand they'd visit first.", scores: { brain: 2 } },
+      { text: "Wiring up the lights and the speakers.", scores: { builder: 2 } },
+      { text: "Running the stand with the longest line.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q18",
+    text: "You get a free afternoon and an empty garage. What happens?",
+    answers: [
+      { text: "You take apart an old bike to see how it works.", scores: { builder: 2 } },
+      { text: "It turns into the set for a music video.", scores: { brander: 2 } },
+      { text: "Neighbors drop in, and you hear their stories.", scores: { brain: 2 } },
+      { text: "You rent the space to a band for the month.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q19",
+    text: "Which video would you watch to the end?",
+    answers: [
+      { text: "Someone restoring a rusty old tool until it shines.", scores: { builder: 2 } },
+      { text: "How a concert's light show comes together.", scores: { brander: 2 } },
+      { text: "Strangers on the street answering one deep question.", scores: { brain: 2 } },
+      { text: "How a small shop beat a giant chain.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q20",
+    text: "Your phone's home screen is mostly...",
+    answers: [
+      { text: "Photo and music apps, arranged just so.", scores: { brander: 2 } },
+      { text: "Group chats, and lots of them.", scores: { brain: 2 } },
+      { text: "Tools, emulators, and settings you've tweaked.", scores: { builder: 2 } },
+      { text: "Neat folders, with nothing out of place.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q21",
+    text: "A friend asks for help with their birthday party. You take...",
+    answers: [
+      { text: "The playlist, the lights, and the vibe.", scores: { brander: 2 } },
+      { text: "Finding out what the birthday person secretly wants.", scores: { brain: 2 } },
+      { text: "Setting up the projector and the speakers.", scores: { builder: 2 } },
+      { text: "Getting everyone to chip in and show up.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q22",
+    text: "In a group project, which part do you grab first?",
+    answers: [
+      { text: "The slides. They have to look amazing.", scores: { brander: 2 } },
+      { text: "Talking to the folks the project is about.", scores: { brain: 2 } },
+      { text: "The model or demo that actually works.", scores: { builder: 2 } },
+      { text: "Splitting up the work so nothing gets missed.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q23",
+    text: "Pick a summer job.",
+    answers: [
+      { text: "Painting murals for local shops.", scores: { brander: 2 } },
+      { text: "Guiding tours and answering visitors' questions.", scores: { brain: 2 } },
+      { text: "Repairing bikes at a rental shop.", scores: { builder: 2 } },
+      { text: "Running the schedule at a busy summer camp.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q24",
+    text: "Which compliment would make your week?",
+    answers: [
+      { text: "\"Your style is so you.\"", scores: { brander: 2 } },
+      { text: "\"You really get me.\"", scores: { brain: 2 } },
+      { text: "\"How did you even get that to work?\"", scores: { builder: 2 } },
+      { text: "\"We only won because of you.\"", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q25",
+    text: "Your class can change one thing about the school. Your first idea?",
+    answers: [
+      { text: "Cover the dull hallway with a giant mural.", scores: { brander: 2 } },
+      { text: "Find out what bugs students most, then decide.", scores: { brain: 2 } },
+      { text: "Repair the broken fountain and the wobbly desks.", scores: { builder: 2 } },
+      { text: "Get local shops to sponsor something bigger.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q26",
+    text: "You're stuck in an airport for six hours. What do you do?",
+    answers: [
+      { text: "Make a short video about the strange day.", scores: { brander: 2 } },
+      { text: "End up chatting with a stranger about their life.", scores: { brain: 2 } },
+      { text: "Work out how the baggage belts move everything.", scores: { builder: 2 } },
+      { text: "Talk your way into the comfiest lounge.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q27",
+    text: "What do you notice first in a new classroom?",
+    answers: [
+      { text: "The posters, the light, the overall feel.", scores: { brander: 2 } },
+      { text: "Who sits with whom, and who sits alone.", scores: { brain: 2 } },
+      { text: "The projector cable that's about to fall out.", scores: { builder: 2 } },
+      { text: "Which seat gives you the best view of everything.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q28",
+    text: "Choose your role at a board game night.",
+    answers: [
+      { text: "The one who does the voices and sets the mood.", scores: { brander: 2 } },
+      { text: "The one who can tell when someone is bluffing.", scores: { brain: 2 } },
+      { text: "The one who figures out how the rules really work.", scores: { builder: 2, brain: 1 } },
+      { text: "The one who makes the trades and wins.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q29",
+    text: "Pick a museum room.",
+    answers: [
+      { text: "Fashion through the decades.", scores: { brander: 2 } },
+      { text: "Letters and diaries from ordinary people.", scores: { brain: 2 } },
+      { text: "Old engines you can turn by hand.", scores: { builder: 2 } },
+      { text: "The rise and fall of great empires.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q30",
+    text: "A new app gets popular at school. What do you wonder?",
+    answers: [
+      { text: "Why its sounds and icons feel so catchy.", scores: { brander: 2 } },
+      { text: "What makes everyone keep opening it.", scores: { brain: 2 } },
+      { text: "How they got it to run so smoothly.", scores: { builder: 2 } },
+      { text: "How it went from zero to everyone in a month.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q31",
+    text: "Pick a dream weekend project.",
+    answers: [
+      { text: "Recording a song with friends.", scores: { brander: 2 } },
+      { text: "Recording your grandparents' stories of their youth.", scores: { brain: 2 } },
+      { text: "Turning an old radio into a speaker.", scores: { builder: 2 } },
+      { text: "Flipping thrift-store finds for more than you paid.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q32",
+    text: "Which teacher do you remember most?",
+    answers: [
+      { text: "The one who made every lesson feel like a show.", scores: { brander: 2 } },
+      { text: "The one who asked what you thought, and listened.", scores: { brain: 2 } },
+      { text: "The one who let you take things apart in class.", scores: { builder: 2 } },
+      { text: "The one who pushed you to aim higher every week.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q33",
+    text: "Pick a challenge for a school competition.",
+    answers: [
+      { text: "Create a poster that stops people in their tracks.", scores: { brander: 2 } },
+      { text: "Find out what keeps students out of the cafeteria.", scores: { brain: 2, bizdev: 1 } },
+      { text: "Make a bridge of popsicle sticks that holds a brick.", scores: { builder: 2 } },
+      { text: "Win a mock trade fair against other schools.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q34",
+    text: "A rainy Sunday. Which sounds best?",
+    answers: [
+      { text: "Rearranging your room until it feels new.", scores: { brander: 2 } },
+      { text: "A long call with a friend you haven't talked to in ages.", scores: { brain: 2 } },
+      { text: "Following a video to wire up a tiny robot.", scores: { builder: 2 } },
+      { text: "Sorting out the week ahead so Monday feels easy.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q35",
+    text: "A neighbor's car won't start. What do you do?",
+    answers: [
+      { text: "Pop the hood to see what you can find.", scores: { builder: 2 } },
+      { text: "Ask what happened right before it stopped.", scores: { brain: 2, builder: 1 } },
+      { text: "Turn it into a funny story for the group chat.", scores: { brander: 2 } },
+      { text: "Find whoever can get them rolling fastest.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q36",
+    text: "What kind of photo do you take most?",
+    answers: [
+      { text: "Carefully framed shots of skies and streets.", scores: { brander: 2 } },
+      { text: "Candid shots of friends mid-laugh.", scores: { brain: 2 } },
+      { text: "Close-ups of how things are put together.", scores: { builder: 2 } },
+      { text: "Screenshots of things you want to act on later.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q37",
+    text: "You get to add one thing to your school. You pick...",
+    answers: [
+      { text: "A stage for open-mic nights.", scores: { brander: 2 } },
+      { text: "A lounge where different groups actually mix.", scores: { brain: 2 } },
+      { text: "A workshop with 3D printers and tools.", scores: { builder: 2 } },
+      { text: "A student-run café with its own crew and shifts.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q38",
+    text: "Which kind of puzzle do you enjoy?",
+    answers: [
+      { text: "Mechanical puzzles you twist and slide apart.", scores: { builder: 2 } },
+      { text: "Mysteries where you work out who did it and why.", scores: { brain: 2 } },
+      { text: "Word games where the cleverest phrase wins.", scores: { brander: 2 } },
+      { text: "Strategy puzzles where every move counts.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q39",
+    text: "Your friends are bored. What do you suggest?",
+    answers: [
+      { text: "Shooting a silly short film.", scores: { brander: 2 } },
+      { text: "A game of guessing each other's answers.", scores: { brain: 2 } },
+      { text: "Putting together a go-kart from spare parts.", scores: { builder: 2 } },
+      { text: "A tournament with brackets and a prize.", scores: { bizdev: 2 } },
+    ],
+  },
+  {
+    id: "q40",
+    text: "Which headline would you most like to be in?",
+    answers: [
+      { text: "\"Teen's mural becomes the city's most photographed wall\"", scores: { brander: 2 } },
+      { text: "\"Student uncovers what keeps young people leaving town\"", scores: { brain: 2 } },
+      { text: "\"Teen invents a gadget that saves farmers water\"", scores: { builder: 2 } },
+      { text: "\"Teen grows a corner stand into a citywide chain\"", scores: { bizdev: 2 } },
+    ],
+  },
+];
+
+// QUICK DECIDERS ("this or that")
+// Asked only when the top two types are close after the main questions.
+// Each pair sets two types against each other. The picked side gets DECIDER_POINTS.
+// Keep at least 4 pairs for every combination of two types.
+const DECIDERS = [
+  { id: "d01", answers: [{ text: "Making a room look amazing", type: "brander" }, { text: "Knowing how everyone in it is feeling", type: "brain" }] },
+  { id: "d02", answers: [{ text: "Picking the perfect song for the moment", type: "brander" }, { text: "Noticing what's really bothering a friend", type: "brain" }] },
+  { id: "d03", answers: [{ text: "Your outfit gets noticed", type: "brander" }, { text: "Your advice gets remembered", type: "brain" }] },
+  { id: "d04", answers: [{ text: "Inventing a name for something new", type: "brander" }, { text: "Finding out why people love something old", type: "brain" }] },
+  { id: "d05", answers: [{ text: "Choosing how it looks", type: "brander" }, { text: "Figuring out how it works", type: "builder" }] },
+  { id: "d06", answers: [{ text: "Filming the video", type: "brander" }, { text: "Rigging the camera", type: "builder" }] },
+  { id: "d07", answers: [{ text: "A sketchbook", type: "brander" }, { text: "A toolbox", type: "builder" }] },
+  { id: "d08", answers: [{ text: "Fresh paint", type: "brander" }, { text: "Fresh batteries", type: "builder" }] },
+  { id: "d09", answers: [{ text: "The idea goes viral", type: "brander" }, { text: "The idea lasts for years", type: "bizdev" }] },
+  { id: "d10", answers: [{ text: "Creating the poster", type: "brander" }, { text: "Filling the room", type: "bizdev" }] },
+  { id: "d11", answers: [{ text: "Applause", type: "brander" }, { text: "A trophy", type: "bizdev" }] },
+  { id: "d12", answers: [{ text: "A bold new look", type: "brander" }, { text: "A smart new deal", type: "bizdev" }] },
+  { id: "d13", answers: [{ text: "Asking how people use it", type: "brain" }, { text: "Opening it up to see inside", type: "builder" }] },
+  { id: "d14", answers: [{ text: "Interviewing the inventor", type: "brain" }, { text: "Testing the invention", type: "builder" }] },
+  { id: "d15", answers: [{ text: "Understanding a person", type: "brain" }, { text: "Understanding a machine", type: "builder" }] },
+  { id: "d16", answers: [{ text: "A long talk", type: "brain" }, { text: "A long tinkering session", type: "builder" }] },
+  { id: "d17", answers: [{ text: "Knowing what people need", type: "brain" }, { text: "Knowing what comes next", type: "bizdev" }] },
+  { id: "d18", answers: [{ text: "Listening to every side", type: "brain" }, { text: "Making the final call", type: "bizdev" }] },
+  { id: "d19", answers: [{ text: "Hearing someone's story", type: "brain" }, { text: "Winning someone over", type: "bizdev" }] },
+  { id: "d20", answers: [{ text: "A good question", type: "brain" }, { text: "A good move", type: "bizdev" }] },
+  { id: "d21", answers: [{ text: "It works perfectly", type: "builder" }, { text: "It's ahead of everyone else", type: "bizdev" }] },
+  { id: "d22", answers: [{ text: "Making the prototype", type: "builder" }, { text: "Pitching the prototype", type: "bizdev" }] },
+  { id: "d23", answers: [{ text: "A clever fix", type: "builder" }, { text: "A clever shortcut", type: "bizdev" }] },
+  { id: "d24", answers: [{ text: "Hands on the controls", type: "builder" }, { text: "Eyes on the scoreboard", type: "bizdev" }] },
 ];
 
 // Tiebreaker. The app asks this only when two or more types tie.

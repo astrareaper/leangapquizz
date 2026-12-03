@@ -5,10 +5,12 @@
   const $ = (id) => document.getElementById(id);
   const typeKeys = Object.keys(TYPES);
 
-  let quiz = [];       // questions drawn from the pool for this attempt
-  let order = [];      // shuffled answer order per question
-  let picks = [];      // chosen answer (with its scores) per question
+  let quiz = [];          // questions drawn from the pool for this attempt
+  let order = [];         // shuffled answer order per question
+  let picks = [];         // chosen answer (with its scores) per question
   let current = 0;
+  let deciderPicks = [];  // types picked in the quick "this or that" deciders
+  let usedDeciders = new Set();
   let tiebreakPick = null;
   let lastResult = null;
 
@@ -48,32 +50,53 @@
     setTimeout(enter, 180);
   }
 
+  // ---------- Fresh questions on every retake ----------
+  // The browser remembers which questions it has shown (ids only, nothing else).
+  // New questions come first; when none are left, the ones seen longest ago return.
+  // With 40 questions and 12 per quiz, three attempts in a row share no questions.
+  const SEEN_KEY = "leangap-quiz-seen-v1";
+
+  function loadSeen() {
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || []; } catch (e) { return []; }
+  }
+
+  function markSeen(items) {
+    const ids = items.map((q) => q.id);
+    const kept = loadSeen().filter((id) => !ids.includes(id)).concat(ids).slice(-300);
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(kept)); } catch (e) { /* private mode: fine */ }
+  }
+
+  function pickFresh(pool, n) {
+    const rank = new Map(loadSeen().map((id, i) => [id, i]));
+    const unseen = shuffle(pool.filter((q) => !rank.has(q.id)));
+    const seenOldestFirst = pool.filter((q) => rank.has(q.id)).sort((a, b) => rank.get(a.id) - rank.get(b.id));
+    return shuffle(unseen.concat(seenOldestFirst).slice(0, n));
+  }
+
+  // ---------- Quiz flow ----------
+
   function start() {
     const n = Math.min(QUESTIONS_PER_QUIZ, QUESTIONS.length);
-    quiz = shuffle(QUESTIONS).slice(0, n);
+    quiz = pickFresh(QUESTIONS, n);
+    markSeen(quiz);
     order = quiz.map((q) => shuffle(q.answers));
     picks = new Array(n).fill(null);
     current = 0;
+    deciderPicks = [];
+    usedDeciders = new Set();
     tiebreakPick = null;
     $("q-text").textContent = "";
     $("answers").innerHTML = "";
     show("screen-quiz");
-    swapQuestion(() => renderQuestion());
+    swapQuestion(renderQuestion);
   }
 
-  function renderQuestion(tieTypes) {
-    const isTie = Array.isArray(tieTypes);
-    const q = isTie ? TIEBREAKER : quiz[current];
-    const answers = isTie
-      ? shuffle(TIEBREAKER.answers.filter((a) => tieTypes.includes(a.type)))
-      : order[current];
-
-    const total = quiz.length;
-    $("progress-bar").style.width = (isTie ? 100 : (current / total) * 100) + "%";
-    $("q-count").textContent = isTie ? "Tiebreaker" : `Question ${current + 1} of ${total}`;
-    $("q-text").textContent = q.text;
-    $("btn-back").style.visibility = !isTie && current > 0 ? "visible" : "hidden";
-
+  // Draws one question. Every kind of question uses the same neutral buttons.
+  function draw({ label, text, answers, progress, canGoBack, picked, onPick }) {
+    $("progress-bar").style.width = Math.round(progress * 100) + "%";
+    $("q-count").textContent = label;
+    $("q-text").textContent = text;
+    $("btn-back").style.visibility = canGoBack ? "visible" : "hidden";
     const box = $("answers");
     box.innerHTML = "";
     answers.forEach((a) => {
@@ -81,38 +104,94 @@
       b.className = "answer";
       b.setAttribute("role", "listitem");
       b.textContent = a.text;
-      if (!isTie && picks[current] === a) b.classList.add("picked");
-      b.addEventListener("click", () => choose(a, b, isTie));
+      if (picked === a) b.classList.add("picked");
+      b.addEventListener("click", () => choose(a, b, onPick));
       box.appendChild(b);
     });
   }
 
-  function choose(answer, btn, isTie) {
+  function renderQuestion() {
+    const total = quiz.length;
+    draw({
+      label: `Question ${current + 1} of ${total}`,
+      text: quiz[current].text,
+      answers: order[current],
+      progress: current / total,
+      canGoBack: current > 0,
+      picked: picks[current],
+      onPick: (a) => {
+        picks[current] = a;
+        current++;
+        if (current < total) swapQuestion(renderQuestion);
+        else afterMain();
+      },
+    });
+  }
+
+  // After the main questions: if the top two types are close, ask quick
+  // "this or that" deciders between just those two, then a tiebreaker if needed.
+  function afterMain() {
+    const s = score();
+    const [first, second] = typeKeys.slice().sort((a, b) => s[b] - s[a]);
+    if (deciderPicks.length < MAX_DECIDERS && s[first] - s[second] <= DECIDER_MARGIN) {
+      const d = pickDecider(first, second);
+      if (d) return swapQuestion(() => renderDecider(d));
+    }
+    const tied = topTypes(s);
+    if (tied.length > 1) swapQuestion(() => renderTiebreaker(tied));
+    else finish();
+  }
+
+  function pickDecider(a, b) {
+    const fits = DECIDERS.filter((d) => {
+      const types = d.answers.map((x) => x.type);
+      return types.includes(a) && types.includes(b) && !usedDeciders.has(d.id);
+    });
+    if (!fits.length) return null;
+    const d = pickFresh(fits, 1)[0];
+    usedDeciders.add(d.id);
+    markSeen([d]);
+    return d;
+  }
+
+  function renderDecider(d) {
+    draw({
+      label: deciderPicks.length ? "One more quick one" : "Almost there: a quick one",
+      text: "Which sounds more like you?",
+      answers: shuffle(d.answers),
+      progress: 1,
+      canGoBack: false,
+      onPick: (a) => {
+        deciderPicks.push(a.type);
+        afterMain();
+      },
+    });
+  }
+
+  function renderTiebreaker(tied) {
+    draw({
+      label: "Last question",
+      text: TIEBREAKER.text,
+      answers: shuffle(TIEBREAKER.answers.filter((a) => tied.includes(a.type))),
+      progress: 1,
+      canGoBack: false,
+      onPick: (a) => {
+        tiebreakPick = a.type;
+        finish();
+      },
+    });
+  }
+
+  function choose(answer, btn, onPick) {
     btn.classList.add("picked");
     document.querySelectorAll(".answer").forEach((b) => (b.disabled = true));
-
-    setTimeout(() => {
-      if (isTie) {
-        tiebreakPick = answer.type;
-        finish();
-        return;
-      }
-      picks[current] = answer;
-      current++;
-      if (current < quiz.length) {
-        swapQuestion(() => renderQuestion());
-      } else {
-        const tied = topTypes(score());
-        if (tied.length > 1) swapQuestion(() => renderQuestion(tied));
-        else finish();
-      }
-    }, 200);
+    setTimeout(() => onPick(answer), 200);
   }
 
   function back() {
     if (current > 0) {
       current--;
-      swapQuestion(() => renderQuestion(), true);
+      swapQuestion(renderQuestion, true);
     }
   }
 
@@ -123,6 +202,7 @@
       if (!a) return;
       for (const k in a.scores) s[k] += a.scores[k];
     });
+    deciderPicks.forEach((t) => (s[t] += DECIDER_POINTS));
     return s;
   }
 
@@ -160,16 +240,6 @@
     }, 1300);
   }
 
-  function fillList(id, items) {
-    const ul = $(id);
-    ul.innerHTML = "";
-    items.forEach((text) => {
-      const li = document.createElement("li");
-      li.textContent = text;
-      ul.appendChild(li);
-    });
-  }
-
   function renderResult() {
     const { winner, match } = lastResult;
     const t = TYPES[winner];
@@ -193,11 +263,8 @@
 
     $("match").style.display = match ? "" : "none";
     if (match) {
-      $("match-name").textContent = match.name;
-      $("match-name-2").textContent = match.name;
-      $("match-why").textContent = match.why;
-      showPhotos(match);
-      fillList("match-others", t.famous.filter((f) => f !== match).map((f) => f.name));
+      renderMatches(t, t.famous.indexOf(match));
+      renderClub(t);
     }
 
     // The other three types, shown as the teammates you need. No scores.
@@ -228,32 +295,151 @@
       .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   }
 
-  // Loads images/<name>-1, -2, -3 in any common format. Slots with no
-  // file are skipped, so the collage works with 0, 1, 2, or 3 photos.
-  function showPhotos(match) {
-    const box = $("match-photos");
-    box.innerHTML = "";
-    box.className = "collage";
-    $("match-credit").textContent = match.credit || "";
-    const base = "images/" + photoName(match.name);
+  // Loads images/<name>-1, -2, -3 in any common format into a collage box.
+  // Slots with no file are skipped, so the collage works with 0 to 3 photos.
+  // Resolves with the portrait (photo 1), or null.
+  function loadPhotos(person, box) {
+    const base = "images/" + photoName(person.name);
     const exts = ["jpg", "jpeg", "png", "webp"];
     const slots = [1, 2, 3].map((n) => new Promise((resolve) => {
       let i = 0;
       const img = new Image();
-      img.alt = n === 1 ? match.name : `Made by ${match.name}`;
+      img.alt = n === 1 ? person.name : `Made by ${person.name}`;
+      img.decoding = "async";
       img.onload = () => resolve(img);
       img.onerror = () => (++i < exts.length ? (img.src = `${base}-${n}.${exts[i]}`) : resolve(null));
       img.src = `${base}-${n}.${exts[0]}`;
     }));
-    Promise.all(slots).then((imgs) => {
-      if (lastResult.match !== match) return; // the person retook the quiz
+    return Promise.all(slots).then((imgs) => {
       const found = imgs.filter(Boolean);
       box.classList.add("n" + found.length);
       found.forEach((img) => box.appendChild(img));
-      // The portrait also goes on the share card, so redraw it now.
-      lastResult.portrait = imgs[0];
-      buildCards();
+      return imgs[0];
     });
+  }
+
+  // ---------- Famous matches: a swipeable carousel ----------
+  // Every match for the type gets a slide. The one shown first is picked at
+  // random. Whichever slide is showing is the one on the share card.
+  let slides = [];
+  let activeSlide = 0;
+  let settleTimer = null;
+
+  function renderMatches(t, startIndex) {
+    const track = $("match-track");
+    const dots = $("match-dots");
+    track.innerHTML = "";
+    dots.innerHTML = "";
+    slides = t.famous.map((person, i) => {
+      const el = document.createElement("article");
+      el.className = "match-slide";
+      el.setAttribute("aria-roledescription", "slide");
+      el.setAttribute("aria-label", `${i + 1} of ${t.famous.length}`);
+      const box = document.createElement("div");
+      box.className = "collage";
+      const credit = document.createElement("p");
+      credit.className = "credit";
+      credit.textContent = person.credit || "";
+      const name = document.createElement("p");
+      name.className = "match-name";
+      name.textContent = person.name;
+      const why = document.createElement("p");
+      why.className = "match-why";
+      why.textContent = `${person.name} ${person.why}`;
+      el.append(box, credit, name, why);
+      track.appendChild(el);
+      const dot = document.createElement("span");
+      dots.appendChild(dot);
+      return { person, el, box, dot, portrait: null, loading: null };
+    });
+    activeSlide = -1;
+    const multi = slides.length > 1;
+    $("match-prev").hidden = $("match-next").hidden = dots.hidden = !multi;
+    requestAnimationFrame(() => goToSlide(startIndex, false));
+  }
+
+  // Photos load for the slide on screen first, then its neighbors.
+  function ensurePhotos(i) {
+    const sl = slides[i];
+    if (!sl || sl.loading) return;
+    const result = lastResult;
+    sl.loading = loadPhotos(sl.person, sl.box).then((portrait) => {
+      sl.portrait = portrait;
+      if (lastResult === result && i === activeSlide) setActiveSlide(i, true);
+    });
+  }
+
+  function goToSlide(i, smooth = true) {
+    const n = slides.length;
+    if (!n) return;
+    const wraps = i < 0 || i >= n;
+    i = (i + n) % n;
+    const track = $("match-track");
+    // Wrapping from the last slide to the first jumps instead of sweeping back.
+    const behavior = smooth && !wraps && !reduceMotion ? "smooth" : "auto";
+    track.scrollTo({ left: i * track.clientWidth, behavior });
+    setActiveSlide(i);
+  }
+
+  // The slide actually on screen, read from the scroll position.
+  function shownSlide() {
+    const track = $("match-track");
+    return Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  }
+
+  function setActiveSlide(i, force) {
+    if (i === activeSlide && !force && lastResult.match === slides[i].person) return;
+    activeSlide = i;
+    slides.forEach((sl, j) => sl.dot.classList.toggle("on", j === i));
+    ensurePhotos(i);
+    ensurePhotos((i + 1) % slides.length);
+    ensurePhotos((i - 1 + slides.length) % slides.length);
+    lastResult.match = slides[i].person;
+    lastResult.portrait = slides[i].portrait;
+    // Wait until swiping stops before redrawing the share card.
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
+      updateShareLinks();
+      buildCards();
+    }, 350);
+  }
+
+  $("match-track").addEventListener("scroll", () => {
+    const track = $("match-track");
+    const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    if (i !== activeSlide && slides[i]) setActiveSlide(i);
+  }, { passive: true });
+  $("match-prev").addEventListener("click", () => goToSlide(shownSlide() - 1));
+  $("match-next").addEventListener("click", () => goToSlide(shownSlide() + 1));
+  $("match-track").addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); goToSlide(shownSlide() + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); goToSlide(shownSlide() - 1); }
+  });
+  window.addEventListener("resize", () => {
+    if (slides.length) $("match-track").scrollLeft = activeSlide * $("match-track").clientWidth;
+  });
+
+  // ---------- Also in your club: a slow ticker of names ----------
+  // Names come at random from the type's larger "club" list. They are not links.
+  const CLUB_SIZE = 8;
+
+  function renderClub(t) {
+    const track = $("club-track");
+    track.innerHTML = "";
+    const names = shuffle(t.club || []).slice(0, CLUB_SIZE);
+    if (!names.length) return;
+    // The list is drawn twice so the loop is seamless; the copy is hidden from screen readers.
+    [false, true].forEach((copy) => {
+      const ul = document.createElement("ul");
+      if (copy) ul.setAttribute("aria-hidden", "true");
+      names.forEach((n) => {
+        const li = document.createElement("li");
+        li.textContent = n;
+        ul.appendChild(li);
+      });
+      track.appendChild(ul);
+    });
+    track.style.setProperty("--club-duration", `${names.length * 4}s`);
   }
 
   // ---------- Sharing ----------
@@ -276,10 +462,14 @@
     return `I'm a ${t.name}${like}! ${t.emoji} Which kind of entrepreneur are you? Take the quiz and let's see if we'd make a good team:`;
   }
 
-  function setUpSharing() {
+  function updateShareLinks() {
     const link = typeUrl();
     $("share-whatsapp").href = `https://wa.me/?text=${encodeURIComponent(shareText() + " " + link)}`;
     $("share-facebook").href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`;
+  }
+
+  function setUpSharing() {
+    updateShareLinks();
     $("btn-share-card").hidden = !canShareFiles();
     $("card-preview").hidden = true;
     $("copy-msg").textContent = "";

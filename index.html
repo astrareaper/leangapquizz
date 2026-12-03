@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>What Kind of Entrepreneur Are You? | Leangap</title>
-  <meta name="description" content="Answer 12 quick questions to find the role you play best on a startup team." />
+  <meta name="description" content="12 quick questions, no right answers. Find the role you play best on a startup team." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="What kind of entrepreneur are you?" />
   <meta property="og:description" content="12 questions, no right answers. Find the role you play best on a startup team, and which famous entrepreneur thinks like you." />
@@ -25,7 +25,7 @@
     <a class="logo" href="https://www.leangap.org" target="_blank" rel="noopener" aria-label="Leangap home">
       <svg viewBox="0 0 999.02 259.35" aria-hidden="true"><path fill="currentColor" d="M311.74,62.16V77c-7.38-11.25-24.35-17.43-36.8-17.89-37.36-1.2-70.84,29-70.84,72.4,0,43.16,32.19,73.32,70.93,72.22,11.9-.37,29.05-6.37,36.61-17.9v14.94h40V62.16Zm-35.6,104.22a35.69,35.69,0,1,1,35.69-35.69A35.66,35.66,0,0,1,276.14,166.38ZM0,200.88H40.3V0H.18Zm192.85-68.44c.09-43-28.59-73.32-70.09-73.32-40.68,0-71.2,30.9-71.2,72.31,0,42.61,30.06,72.31,72.86,72.31,30.06,0,52.29-13.93,63.73-36.44l-34.22-13.65c-6.36,10.33-14.48,16.7-29.51,16.7-17,0-31.73-11.71-33.11-27.86h101A70.9,70.9,0,0,0,192.85,132.44ZM91.68,116.21c1.66-13.1,14.75-25.36,30.89-25.36,16.42,0,29,10.6,30.62,25.27C153.1,116.21,91.68,116.21,91.68,116.21ZM448.61,59.12c-18.27,0-30.81,5.72-40.77,17.89V62.16H367.07V200.78h40.77V123.5c0-18.17,10.33-28.5,26-28.5,15.95,0,24.9,10.33,24.9,28.5v77.28h40.77V115.56C499.52,80.7,480.15,59.12,448.61,59.12Zm203.36,0H581.42c-38.92,0-70.56,32.46-70.56,72.31s31.54,72.31,70.56,72.31S652,171.36,652,131.43a73.28,73.28,0,0,0-9.68-36.62H652ZM581.32,166.38c-19.36,0-35.14-15.95-35.14-35.69S562,95,581.32,95s35.14,16,35.14,35.69S600.69,166.38,581.32,166.38Zm-70.55,52.67,141.11.18v40.12l-141.11-.18Zm260-156.89V77c-7.37-11.25-24.34-17.43-36.8-17.89-37.35-1.2-70.83,29-70.83,72.4,0,43.16,32.19,73.32,70.93,72.22,11.89-.37,29.05-6.37,36.61-17.9v14.94h40V62.16ZM735.07,166.38a35.69,35.69,0,1,1,35.69-35.69A35.72,35.72,0,0,1,735.07,166.38Zm91-104.22V259.35h40V185.84c7.56,11.53,24.72,17.53,36.61,17.9,38.74,1.1,70.93-29.06,70.93-72.22,0-43.44-33.48-73.6-70.83-72.4-12.45.46-29.42,6.64-36.8,17.89V62.16ZM866,130.69a35.69,35.69,0,1,1,35.69,35.69A35.65,35.65,0,0,1,866,130.69Z"/></svg>
     </a>
-    <a class="btn-small" href="https://www.leangap.org" target="_blank" rel="noopener">Apply to Leangap <span class="arrow" aria-hidden="true">↗</span></a>
+    <a class="btn-small" href="https://apply.leangap.org/" target="_blank" rel="noopener">Apply to Leangap <span class="arrow" aria-hidden="true">↗</span></a>
   </header>
 
   <main class="wrap">
@@ -86,13 +86,17 @@
       <p id="result-tagline" class="result-tagline"></p>
 
       <div id="match" class="match-hero">
-        <div id="match-photos" class="collage"></div>
-        <p id="match-credit" class="credit"></p>
         <p class="match-kicker">You think like</p>
-        <p id="match-name" class="match-name"></p>
-        <p class="match-why"><span id="match-name-2"></span> <span id="match-why"></span></p>
+        <div class="match-carousel">
+          <button id="match-prev" class="car-btn" type="button" aria-label="Previous match">&#8249;</button>
+          <div id="match-track" class="match-track" tabindex="0" aria-roledescription="carousel" aria-label="Famous entrepreneurs who think like you"></div>
+          <button id="match-next" class="car-btn" type="button" aria-label="Next match">&#8250;</button>
+        </div>
+        <div id="match-dots" class="match-dots" aria-hidden="true"></div>
         <p class="label small">Also in your club</p>
-        <ul id="match-others" class="also"></ul>
+        <div class="club" aria-label="Also in your club">
+          <div id="club-track" class="club-track"></div>
+        </div>
       </div>
 
       <p id="result-desc" class="result-desc"></p>
